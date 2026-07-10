@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محرر البرنامج التربوي — ديوان مؤسسات الشباب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;
+  --blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --coral:#D85A30;--coral-light:#FAECE7;
+  --purple:#534AB7;--purple-light:#EEEDFE;
+  --gray:#f4f3ef;--border:#e0dfd8;--text:#2c2c2a;--muted:#5f5e5a;
+}
+html,body{font-family:'Tajawal',sans-serif;direction:rtl;background:var(--gray);color:var(--text);min-height:100vh;font-size:15px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;overflow-y:auto;z-index:100;box-shadow:-2px 0 8px rgba(0,0,0,0.06)}
+.sidebar-brand{padding:1.25rem 1.25rem 0.75rem;border-bottom:1px solid var(--border)}
+.sidebar-brand .logo{font-size:13px;font-weight:800;color:var(--green);line-height:1.4;margin-bottom:2px}
+.sidebar-brand .sub{font-size:11px;color:var(--muted)}
+.sidebar-steps{padding:0.75rem 0;flex:1}
+.step-btn{display:flex;align-items:center;gap:10px;width:100%;padding:0.65rem 1.25rem;border:none;background:none;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:500;color:var(--muted);text-align:right;transition:all 0.15s;border-right:3px solid transparent}
+.step-btn:hover{background:#f9f9f7;color:var(--text)}
+.step-btn.active{color:var(--green);background:var(--green-light);border-right-color:var(--green);font-weight:700}
+.step-btn.done{color:#1D9E75}
+.step-num{width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.step-btn.active .step-num,.step-btn.done .step-num{background:var(--green);color:#fff;border-color:var(--green)}
+.sidebar-footer{padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.btn-export{width:100%;background:var(--green);color:#fff;border:none;border-radius:10px;padding:0.75rem;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.15s}
+.btn-export:hover{background:var(--green-dark)}
+.btn-save{width:100%;background:#fff;color:var(--green);border:1.5px solid var(--green);border-radius:10px;padding:0.6rem;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:8px;transition:all 0.15s}
+.btn-save:hover{background:var(--green-light)}
+.main{margin-right:260px;flex:1;padding:2rem 1.5rem;max-width:calc(100% - 260px)}
+.page-header{background:linear-gradient(135deg,var(--green) 0%,var(--green-dark) 100%);border-radius:16px;padding:1.5rem 1.75rem;margin-bottom:1.5rem;color:#fff;position:relative;overflow:hidden}
+.page-header::before{content:'';position:absolute;left:-40px;top:-40px;width:180px;height:180px;background:rgba(255,255,255,0.07);border-radius:50%}
+.ph-eye{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7;margin-bottom:.4rem}
+.page-header h1{font-size:22px;font-weight:800;margin-bottom:.35rem}
+.page-header p{font-size:13px;opacity:.85;line-height:1.6}
+.section{background:#fff;border-radius:14px;border:0.5px solid var(--border);margin-bottom:1.25rem;overflow:hidden;display:none}
+.section.active{display:block}
+.sec-head{padding:1.1rem 1.5rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px}
+.sec-head h2{font-size:17px;font-weight:800;flex:1}
+.sec-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.sec-body{padding:1.4rem 1.5rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.form-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:0.1rem}
+.field label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.field input,.field select,.field textarea{font-family:'Tajawal',sans-serif;font-size:14px;border:0.5px solid var(--border);border-radius:8px;padding:0.6rem 0.75rem;color:var(--text);background:#fff;transition:border-color .15s;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,0.1)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.6}
+.field select{cursor:pointer}
+.radio-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.radio-item{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--border);background:#f9f9f7;transition:all .15s}
+.radio-item:hover{border-color:var(--green);background:var(--green-light)}
+.radio-item input{accent-color:var(--green)}
+.radio-item.checked{border-color:var(--green);background:var(--green-light);color:var(--green-dark);font-weight:600}
+.dyn-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.dyn-table th{background:var(--green-light);color:var(--green-dark);font-weight:700;padding:8px 10px;text-align:right;border:0.5px solid #c5e8da}
+.dyn-table td{padding:6px 8px;border:0.5px solid var(--border);vertical-align:top}
+.dyn-table td input,.dyn-table td select{border:none;background:transparent;font-family:'Tajawal',sans-serif;font-size:13px;width:100%;outline:none;color:var(--text);padding:2px 4px}
+.dyn-table td input:focus,.dyn-table td select:focus{background:#f0faf6;border-radius:4px}
+.dyn-table tr:nth-child(even) td{background:#fafaf8}
+.btn-add-row{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 14px;border:1.5px dashed var(--green);border-radius:8px;background:none;color:var(--green);font-family:'Tajawal',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-add-row:hover{background:var(--green-light)}
+.btn-del{background:none;border:none;cursor:pointer;color:#bbb;font-size:16px;padding:2px 6px;transition:color .15s}
+.btn-del:hover{color:var(--coral)}
+.divider{height:0.5px;background:var(--border);margin:1.25rem 0}
+.sub-title{font-size:13.5px;font-weight:700;color:var(--green-dark);margin-bottom:.75rem;padding-bottom:5px;border-bottom:2px solid var(--green-light)}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.info-box{background:var(--blue-light);border-right:4px solid var(--blue);border-radius:0 8px 8px 0;padding:.75rem 1rem;font-size:13px;color:var(--blue-dark);line-height:1.65;margin-bottom:1rem}
+.warn-box{background:var(--amber-light);border-right:4px solid var(--amber);border-radius:0 8px 8px 0;padding:.75rem 1rem;font-size:13px;color:#633806;line-height:1.65;margin-bottom:1rem}
+.btn-toolbar{display:flex;gap:10px;justify-content:space-between;margin-top:1rem}
+.btn-nav{padding:.65rem 1.5rem;border-radius:10px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .15s}
+.btn-nav:hover{border-color:var(--green);color:var(--green)}
+.btn-nav.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-nav.primary:hover{background:var(--green-dark)}
+@media(max-width:700px){.sidebar{width:220px}.main{margin-right:220px;max-width:calc(100% - 220px);padding:1rem}.form-grid,.form-grid-3{grid-template-columns:1fr}}
+@media(max-width:500px){.sidebar{display:none}.main{margin-right:0;max-width:100%}}
+@media print{.sidebar,.progress-bar,.btn-toolbar{display:none!important}.main{margin-right:0!important;max-width:100%!important;padding:0!important}.section{display:block!important;break-inside:avoid;margin-bottom:1rem}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">📋 البرنامج التربوي</div>
+    <div class="sub">ديوان مؤسسات الشباب — وزارة الشباب</div>
+  </div>
+  <nav class="sidebar-steps">
+    <button class="step-btn active" onclick="goStep(0)"><span class="step-num">1</span><span>الإطار العام</span></button>
+    <button class="step-btn" onclick="goStep(1)"><span class="step-num">2</span><span>التعريف بالمؤسسة</span></button>
+    <button class="step-btn" onclick="goStep(2)"><span class="step-num">3</span><span>الإمكانيات البشرية</span></button>
+    <button class="step-btn" onclick="goStep(3)"><span class="step-num">4</span><span>التجهيزات والبنية</span></button>
+    <button class="step-btn" onclick="goStep(4)"><span class="step-num">5</span><span>حصيلة الموسم السابق</span></button>
+    <button class="step-btn" onclick="goStep(5)"><span class="step-num">6</span><span>الأنشطة المبرمجة</span></button>
+    <button class="step-btn" onclick="goStep(6)"><span class="step-num">7</span><span>التنظيم البيداغوجي</span></button>
+    <button class="step-btn" onclick="goStep(7)"><span class="step-num">8</span><span>الجمعيات الناشطة</span></button>
+    <button class="step-btn" onclick="goStep(8)"><span class="step-num">9</span><span>الميزانية التقديرية</span></button>
+    <button class="step-btn" onclick="goStep(9)"><span class="step-num">10</span><span>التقييم والتوقيعات</span></button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn-save" onclick="saveLocal()">💾 حفظ مؤقت</button>
+    <button class="btn-export" onclick="exportDoc()">📄 توليد الوثيقة</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div class="ph-eye">وزارة الشباب — الجمهورية الجزائرية الديمقراطية الشعبية</div>
+    <h1>نموذج البرنامج التربوي لمؤسسة الشباب</h1>
+    <p>أدخل بيانات مؤسستك عبر الخطوات العشر ثم ولِّد الوثيقة الرسمية جاهزة للطباعة والمشاركة.</p>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:10%"></div></div>
+
+  <div class="section active" id="sec-0">
+    <div class="sec-head" style="background:var(--green-light)">
+      <h2 style="color:var(--green-dark)">الجزء الأول — الإطار العام للبرنامج التربوي</h2>
+      <span class="sec-badge" style="background:var(--green);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">هذا الجزء يُحدِّد الرؤية العامة والأهداف والمحاور التربوية التي تُوجِّه عمل المؤسسة طوال الموسم النشطوي (سبتمبر — جوان).</div>
+
+      <div class="sub-title">الموسم النشطوي</div>
+      <div class="form-grid">
+        <div class="field"><label>سنة الموسم النشطوي</label><input type="text" id="saison" placeholder="مثال: 2025-2026"></div>
+        <div class="field"><label>تاريخ انطلاق البرنامج</label><input type="date" id="date_start"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">الهدف العام للمؤسسة</div>
+      <div class="field">
+        <label>صيغة الهدف العام</label>
+        <textarea id="objectif_general" placeholder="مثال: تعزيز الدور التربوي لمؤسسة الشباب من خلال أنشطة متنوعة تُكرِّس القيم وتُنمِّي المهارات وتُعزِّز روح المبادرة والانتماء الوطني لدى الشباب."></textarea>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">الأهداف الخاصة — طويلة المدى (موسم كامل)</div>
+      <div class="field"><label>الهدف الأول</label><input type="text" id="obj_long1" placeholder="الهدف الأول طويل المدى..."></div>
+      <div class="field"><label>الهدف الثاني</label><input type="text" id="obj_long2" placeholder="الهدف الثاني طويل المدى..."></div>
+      <div class="field"><label>الهدف الثالث</label><input type="text" id="obj_long3" placeholder="الهدف الثالث طويل المدى..."></div>
+
+      <div class="divider"></div>
+      <div class="sub-title">الأهداف الخاصة — قصيرة المدى (ثلاثة أشهر)</div>
+      <div class="field"><label>الهدف الأول</label><input type="text" id="obj_short1" placeholder="الهدف الأول قصير المدى..."></div>
+      <div class="field"><label>الهدف الثاني</label><input type="text" id="obj_short2" placeholder="الهدف الثاني قصير المدى..."></div>
+      <div class="field"><label>الهدف الثالث</label><input type="text" id="obj_short3" placeholder="الهدف الثالث قصير المدى..."></div>
+
+      <div class="divider"></div>
+      <div class="sub-title">المحاور التربوية المعتمدة</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="checkbox" name="mahwar" value="القيم والمواطنة" checked onchange="toggleCheck(this)"> القيم والمواطنة</label>
+        <label class="radio-item"><input type="checkbox" name="mahwar" value="المهارات الحياتية" checked onchange="toggleCheck(this)"> المهارات الحياتية</label>
+        <label class="radio-item"><input type="checkbox" name="mahwar" value="التربية بالممارسة" checked onchange="toggleCheck(this)"> التربية بالممارسة</label>
+        <label class="radio-item"><input type="checkbox" name="mahwar" value="الإعلام الرقمي" checked onchange="toggleCheck(this)"> الإعلام الرقمي</label>
+        <label class="radio-item"><input type="checkbox" name="mahwar" value="البيئة والصحة" checked onchange="toggleCheck(this)"> البيئة والصحة</label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">الأهداف التربوية التفصيلية للمؤسسة</div>
+      <div class="field"><label>الإعلام وتوجيه الشباب</label><textarea id="obj_info" placeholder="تزويد الشباب بالمعلومات المتعلقة بالتشغيل والتكوين والتعليم، العمل على توجيههم ومساعدتهم على تجسيد طموحاتهم..."></textarea></div>
+      <div class="field"><label>تنشيط الشباب وتنمية قدراتهم</label><textarea id="obj_animation" placeholder="ترطيب الأنشطة المعتمدة بالمدونة، تطوير أنشطة الإعلام وأنظمة الاتصال الرقمية..."></textarea></div>
+      <div class="field"><label>تعزيز المواطنة والمشاركة المجتمعية</label><textarea id="obj_citoyennete" placeholder="المساهمة في التربية على المواطنة، تنشيط الفضاءات التعبيرية، تعزيز الشراكة مع المؤسسات التربوية..."></textarea></div>
+
+      <div class="divider"></div>
+      <div class="sub-title">آليات التنفيذ ومؤشرات النجاح</div>
+      <div class="field"><label>آليات التنفيذ</label><textarea id="aliyat" placeholder="برامج أسبوعية وشهرية تربوية، شراكة مع المجتمع المدني والمؤسسات التربوية، تكوين المؤطرين في الدورات المحلية والوطنية، تنظيم مسابقات وأيام مفتوحة ومنتديات شبابية..."></textarea></div>
+      <div class="field"><label>النتائج المنتظرة</label><textarea id="resultats" placeholder="شباب مسؤول ومنخرط وفاعل في محيطه، مؤسسات شبابية ذات جاذبية تربوية أكبر، تقوية الرابط بين الشباب ومؤسسات الدولة..."></textarea></div>
+
+      <div class="btn-toolbar"><span></span><button class="btn-nav primary" onclick="goStep(1)">التالي ←</button></div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-1">
+    <div class="sec-head" style="background:var(--blue-light)">
+      <h2 style="color:var(--blue-dark)">الجزء الثاني — التعريف بالمؤسسة (المحور الأول)</h2>
+      <span class="sec-badge" style="background:var(--blue);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+      <div class="sub-title">نوع المؤسسة</div>
+      <div class="field">
+        <label>اختر نوع المؤسسة</label>
+        <select id="type_institution">
+          <option value="">-- اختر --</option>
+          <option>دار الشباب</option><option>بيت الشباب</option><option>مخيم الشباب</option>
+          <option>مركب رياضي جواري</option><option>قاعة متعددة النشاطات</option>
+          <option>مركز ترفيهي علمي</option><option>أخرى</option>
+        </select>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">بيانات التعريف الأساسية</div>
+      <div class="form-grid">
+        <div class="field"><label>اسم المؤسسة</label><input type="text" id="nom_inst" placeholder="الاسم الكامل للمؤسسة"></div>
+        <div class="field"><label>رقم الهاتف</label><input type="tel" id="tel_inst" placeholder="0xx xx xx xx xx"></div>
+        <div class="field"><label>البلدية</label><input type="text" id="commune" placeholder="البلدية"></div>
+        <div class="field"><label>الدائرة الإدارية</label><input type="text" id="daira" placeholder="الدائرة"></div>
+        <div class="field form-full"><label>العنوان الكامل</label><input type="text" id="adresse" placeholder="رقم، شارع، حي..."></div>
+        <div class="field"><label>رقم الفاكس</label><input type="text" id="fax" placeholder="رقم الفاكس"></div>
+        <div class="field"><label>البريد الإلكتروني</label><input type="email" id="email_inst" placeholder="example@odej.dz"></div>
+        <div class="field"><label>صفحة الفيسبوك / الموقع</label><input type="text" id="facebook" placeholder="رابط الصفحة"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">وصف البنايات والهياكل</div>
+      <div class="form-grid">
+        <div class="field"><label>المساحة الكلية (م²)</label><input type="number" id="surface_totale" placeholder="0"></div>
+        <div class="field"><label>المساحة المبنية (م²)</label><input type="number" id="surface_batie" placeholder="0"></div>
+        <div class="field"><label>نوع البناء</label>
+          <select id="type_construction"><option value="">-- اختر --</option><option>صلب</option><option>نصف جاهز</option><option>جاهز</option><option>أخرى</option></select>
+        </div>
+        <div class="field"><label>برنامج الإنجاز</label>
+          <select id="prog_realisation"><option value="">-- اختر --</option><option>برنامج القطاع</option><option>برنامج الولاية</option><option>برنامج بلدي</option></select>
+        </div>
+        <div class="field"><label>الملكية</label>
+          <select id="propriete"><option>قطاعية — ملحقة</option><option>قطاعية — غير ملحقة</option><option>غير قطاعية</option></select>
+        </div>
+        <div class="field"><label>تاريخ تسجيل المؤسسة</label><input type="date" id="date_enreg"></div>
+        <div class="field"><label>تاريخ التدشين</label><input type="date" id="date_inauguration"></div>
+        <div class="field"><label>تاريخ آخر ترميم</label><input type="date" id="date_renovation"></div>
+        <div class="field"><label>تاريخ الدخول حيز الخدمة</label><input type="date" id="date_service"></div>
+        <div class="field"><label>رقم وتاريخ الإلحاق</label><input type="text" id="ref_ilhaq" placeholder="الرقم والتاريخ والمرجع القانوني"></div>
+        <div class="field"><label>عدد القاعات</label><input type="number" id="nb_salles" placeholder="0"></div>
+        <div class="field"><label>عدد المكاتب</label><input type="number" id="nb_bureaux" placeholder="0"></div>
+        <div class="field"><label>قاعات العروض</label><input type="number" id="nb_salles_show" placeholder="0"></div>
+        <div class="field"><label>عدد الأسرة (الإيواء)</label><input type="number" id="nb_lits" placeholder="0"></div>
+        <div class="field"><label>المراحيض — العدد</label><input type="number" id="nb_wc" placeholder="0"></div>
+        <div class="field"><label>الفضاءات الرياضية</label>
+          <select id="espace_sport"><option>موجودة</option><option>غير موجودة</option></select>
+        </div>
+        <div class="field"><label>الملاعب</label>
+          <select id="terrains"><option>موجودة</option><option>غير موجودة</option></select>
+        </div>
+        <div class="field"><label>المساحات الخضراء</label>
+          <select id="espaces_verts"><option>موجودة</option><option>غير موجودة</option></select>
+        </div>
+        <div class="field"><label>ساحات التخييم</label>
+          <select id="camping"><option>موجودة ومستغلة</option><option>موجودة وغير مستغلة</option><option>غير موجودة</option></select>
+        </div>
+        <div class="field"><label>الإنترنت / Wifi</label>
+          <select id="wifi"><option>موجودة ومفعَّلة</option><option>موجودة وغير مفعَّلة</option><option>غير موجودة</option></select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">المحيط الخارجي للمؤسسة</div>
+      <div class="form-grid">
+        <div class="field"><label>الوسط</label>
+          <select id="milieu"><option>حضري</option><option>ريفي</option><option>شبه حضري</option></select>
+        </div>
+        <div class="field"><label>القرب من المجمعات السكنية</label>
+          <select id="proche_cite"><option>نعم — قريبة</option><option>لا — بعيدة</option></select>
+        </div>
+        <div class="field"><label>المحيط المدرسي والجامعي</label><input type="text" id="milieu_scolaire" placeholder="مدارس، متوسطات، ثانويات، جامعة، مراكز تكوين..."></div>
+        <div class="field"><label>ملاحظات أخرى عن المحيط</label><input type="text" id="milieu_note" placeholder="مساجد، مراكز طفولة مسعفة، وسائل نقل، مناطق سياحية..."></div>
+      </div>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(0)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(2)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="sec-2">
+    <div class="sec-head" style="background:var(--blue-light)">
+      <h2 style="color:var(--blue-dark)">المحور الثاني — الإمكانيات البشرية</h2>
+      <span class="sec-badge" style="background:var(--blue);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="sub-title">مدير المؤسسة</div>
+      <div class="form-grid">
+        <div class="field"><label>الاسم واللقب</label><input type="text" id="dir_nom" placeholder="الاسم الكامل"></div>
+        <div class="field"><label>الرتبة</label><input type="text" id="dir_grade" placeholder="الرتبة الوظيفية"></div>
+        <div class="field"><label>الدرجة</label><input type="text" id="dir_echelon" placeholder="الدرجة"></div>
+        <div class="field"><label>التعيين أو التكليف</label>
+          <select id="dir_type"><option>معيَّن</option><option>مكلَّف</option></select>
+        </div>
+        <div class="field"><label>تاريخ التعيين في الرتبة</label><input type="date" id="dir_date_grade"></div>
+        <div class="field"><label>تاريخ التعيين في المنصب العالي</label><input type="date" id="dir_date_poste"></div>
+        <div class="field"><label>رقم الهاتف</label><input type="tel" id="dir_tel" placeholder="0xx xx xx xx xx"></div>
+        <div class="field"><label>المستخدم</label>
+          <select id="dir_employeur"><option>ديوان مؤسسات الشباب (ODEJ)</option><option>مديرية الشباب والرياضة (DJS)</option></select>
+        </div>
+        <div class="field form-full"><label>البريد الإلكتروني</label><input type="email" id="dir_email" placeholder="directeur@email.com"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">الوكيل الفرعي للإيرادات والنفقات</div>
+      <div class="form-grid">
+        <div class="field"><label>الاسم واللقب</label><input type="text" id="vak_nom" placeholder="الاسم الكامل"></div>
+        <div class="field"><label>الرتبة</label><input type="text" id="vak_grade" placeholder="الرتبة الوظيفية"></div>
+        <div class="field"><label>التعيين أو التكليف</label>
+          <select id="vak_type"><option>معيَّن</option><option>مكلَّف</option></select>
+        </div>
+        <div class="field"><label>تاريخ التعيين في الرتبة</label><input type="date" id="vak_date"></div>
+        <div class="field"><label>رقم الهاتف</label><input type="tel" id="vak_tel"></div>
+        <div class="field"><label>البريد الإلكتروني</label><input type="email" id="vak_email"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">المندوب المحلي للشباب</div>
+      <div class="form-grid">
+        <div class="field"><label>الاسم واللقب</label><input type="text" id="del_nom" placeholder="الاسم الكامل"></div>
+        <div class="field"><label>الرتبة</label><input type="text" id="del_grade" placeholder="الرتبة الوظيفية"></div>
+        <div class="field"><label>التعيين أو التكليف</label>
+          <select id="del_type"><option>معيَّن</option><option>مكلَّف</option></select>
+        </div>
+        <div class="field"><label>تاريخ التعيين في المنصب</label><input type="date" id="del_date"></div>
+        <div class="field"><label>رقم الهاتف</label><input type="tel" id="del_tel"></div>
+        <div class="field"><label>البريد الإلكتروني</label><input type="email" id="del_email"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">وضعية المستخدمين حسب الرتب والأسلاك</div>
+      <div class="form-grid-3">
+        <div class="field"><label>الإطارات البيداغوجية — الإجمالي</label><input type="number" id="nb_ped_total" placeholder="0"></div>
+        <div class="field"><label>منهم: من المديرية</label><input type="number" id="nb_ped_djs" placeholder="0"></div>
+        <div class="field"><label>منهم: من الديوان</label><input type="number" id="nb_ped_odej" placeholder="0"></div>
+        <div class="field"><label>الأسلاك المشتركة — الإجمالي</label><input type="number" id="nb_comm_total" placeholder="0"></div>
+        <div class="field"><label>منهم: من المديرية</label><input type="number" id="nb_comm_djs" placeholder="0"></div>
+        <div class="field"><label>منهم: من الديوان</label><input type="number" id="nb_comm_odej" placeholder="0"></div>
+        <div class="field"><label>موظفو البلدية — الإجمالي</label><input type="number" id="nb_mun" placeholder="0"></div>
+        <div class="field"><label>منهم: منشطون</label><input type="number" id="nb_mun_anim" placeholder="0"></div>
+        <div class="field"><label>منهم: عمال آخرون</label><input type="number" id="nb_mun_autres" placeholder="0"></div>
+        <div class="field"><label>المتعاقدون مع الجمعية — الإجمالي</label><input type="number" id="nb_conv_total" placeholder="0"></div>
+        <div class="field"><label>منهم: منشطون</label><input type="number" id="nb_conv_anim" placeholder="0"></div>
+        <div class="field"><label>منهم: عمال آخرون</label><input type="number" id="nb_conv_autres" placeholder="0"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">جدول (أ) — الإطارات البيداغوجية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-bida">
+        <thead><tr><th>#</th><th>الاسم واللقب</th><th>الرتبة</th><th>الوظيفة</th><th>المستخدم</th><th>ميدان النشاط</th><th>النشاط</th><th></th></tr></thead>
+        <tbody id="tbody-bida"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-bida',['','','','','',''])">+ إضافة إطار بيداغوجي</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">جدول (ب) — التأطير الإداري ومستخدمو المصلحة</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-admin">
+        <thead><tr><th>#</th><th>الاسم واللقب</th><th>الرتبة</th><th>الوظيفة</th><th>المستخدم</th><th>المهام</th><th></th></tr></thead>
+        <tbody id="tbody-admin"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-admin',['','','','',''])">+ إضافة إطار إداري</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">جدول (ج) — التأطير عن طريق التعاقد والتطوع</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-benv">
+        <thead><tr><th>#</th><th>الاسم واللقب</th><th>المؤهل</th><th>النوع</th><th>النشاط</th><th>المهام</th><th></th></tr></thead>
+        <tbody id="tbody-benv"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-benv',['','','متعاقد|متطوع','',''])">+ إضافة متعاقد أو متطوع</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">جدول (د) — التأطير عن طريق الجمعيات الشريكة</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-assoc">
+        <thead><tr><th>#</th><th>الاسم واللقب</th><th>الجمعية</th><th>المؤهل</th><th>ميدان النشاط</th><th>الفئة العمرية</th><th></th></tr></thead>
+        <tbody id="tbody-assoc"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-assoc',['','','','',''])">+ إضافة ممثل جمعية</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">تشكيلة اللجنة البيداغوجية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-ljnbida">
+        <thead><tr><th>#</th><th>الاسم واللقب</th><th>الصفة / العضوية</th><th>رقم وتاريخ مقرر التعيين</th><th></th></tr></thead>
+        <tbody id="tbody-ljnbida">
+          <tr><td>1</td><td><input type="text" placeholder="اسم المدير"></td><td><input type="text" value="مدير المؤسسة"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>2</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="ممثل المستخدمين البيداغوجيين للتنشيط"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>3</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="ممثل عن كل جمعية شبابية تنشط بالمؤسسة"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>4</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="منشط منتخب من قِبَل نظرائه (1)"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>5</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="منشط منتخب من قِبَل نظرائه (2)"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>6</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="منخرط شاب منتخب من قِبَل نظرائه (1)"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>7</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="منخرط شاب منتخب من قِبَل نظرائه (2)"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>8</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="ممثل عن أولياء المنخرطين (1)"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+          <tr><td>9</td><td><input type="text" placeholder="الاسم"></td><td><input type="text" value="ممثل عن أولياء المنخرطين (2)"></td><td><input type="text" placeholder="المقرر والتاريخ"></td><td><button class="btn-del" onclick="delRow(this)">✕</button></td></tr>
+        </tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-ljnbida',['','',''])">+ إضافة عضو</button>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(1)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(3)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-3">
+    <div class="sec-head" style="background:var(--blue-light)">
+      <h2 style="color:var(--blue-dark)">المحور الثالث — إمكانيات المؤسسة (البنية والتجهيزات)</h2>
+      <span class="sec-badge" style="background:var(--blue);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="sub-title">فضاءات الترفيه والتسلية والرياضة</div>
+      <div class="form-grid">
+        <div class="field"><label>مكونات الفضاءات (وصف)</label><input type="text" id="fespace_desc" placeholder="صِف الفضاءات الترفيهية والرياضية المتوفرة"></div>
+        <div class="field"><label>وسائل الترفيه الخارجية</label><select id="loisirs_ext"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>النظافة الخارجية</label><select id="proprete_ext"><option>جيدة</option><option>متوسطة</option><option>سيئة</option></select></div>
+        <div class="field"><label>الصيانة الخارجية</label><select id="maintenance_ext"><option>جيدة</option><option>متوسطة</option><option>سيئة</option></select></div>
+        <div class="field"><label>عدد القاعات المستغلة في النشاط</label><input type="number" id="nb_sal_act" placeholder="0"></div>
+        <div class="field"><label>قاعات مستغلة من طرف جمعيات النشاط</label><input type="number" id="nb_sal_assoc" placeholder="0"></div>
+        <div class="field"><label>قاعات مستغلة من طرف جمعيات أخرى</label><input type="number" id="nb_sal_autres" placeholder="0"></div>
+        <div class="field"><label>قاعات مستغلة من طرف النوادي الرياضية</label><input type="number" id="nb_sal_sport" placeholder="0"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">وضعية فضاءات النشاط الداخلية</div>
+      <div class="form-grid">
+        <div class="field"><label>المكاتب الإدارية</label><select id="etat_bureaux"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>ناقصة</option></select></div>
+        <div class="field"><label>الترتيب والاستعمال</label><select id="etat_rangement"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>ناقصة</option></select></div>
+        <div class="field"><label>الإنارة</label><select id="etat_eclairage"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>ناقصة</option></select></div>
+        <div class="field"><label>الطلاء الداخلي</label><select id="etat_peinture_int"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>ناقصة</option></select></div>
+        <div class="field"><label>الطلاء الخارجي</label><select id="etat_peinture_ext"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>ناقصة</option></select></div>
+        <div class="field"><label>الأثاث</label><select id="etat_mobilier"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>رديئة</option></select></div>
+        <div class="field"><label>العتاد البيداغوجي</label><select id="etat_ped"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>مقبولة</option></select></div>
+        <div class="field"><label>التدفئة المائية العامة</label><select id="chauffage_eau"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>منعدمة</option></select></div>
+        <div class="field"><label>التدفئة والمكيف الهوائي</label><select id="chauffage_clim"><option>موجود وصالح ومستعمَل</option><option>موجود ومعطَّل</option><option>موجود وغير مستعمَل</option><option>غير موجود</option></select></div>
+        <div class="field"><label>الغاز والكهرباء</label><select id="gaz_elec"><option>توصيل موجود وربط موجود</option><option>توصيل موجود وربط غير موجود</option><option>توصيل غير موجود</option></select></div>
+        <div class="field"><label>الماء</label><select id="eau"><option>توصيل موجود وربط موجود</option><option>توصيل موجود وربط غير موجود</option><option>توصيل غير موجود</option></select></div>
+        <div class="field"><label>التهوية</label><select id="ventilation"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>منعدمة</option></select></div>
+        <div class="field"><label>النظافة (القاعات)</label><select id="proprete"><option>جيدة جداً</option><option>جيدة</option><option>متوسطة</option><option>ناقصة</option></select></div>
+        <div class="field"><label>مرشاة المياه</label><select id="fontaine"><option>موجودة — حالة جيدة</option><option>موجودة — حالة غير جيدة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>مصاعد آلية</label><select id="ascenseur"><option>موجودة — حالة جيدة</option><option>موجودة — حالة غير جيدة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>المقرات داخل المؤسسة</label><select id="siege_inst"><option>موجودة ومستغلة</option><option>موجودة وغير مستغلة</option><option>غير موجودة</option></select></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">التجهيزات البيداغوجية حسب الميادين</div>
+      <div class="form-grid">
+        <div class="field"><label>تجهيزات علمية وتكنولوجية وبرمجيات</label><select id="eq_sci"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات إبداعية وفنية وثقافية</label><select id="eq_art"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات رياضية وترفيهية وسياحة شبابية</label><select id="eq_sport"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات الدعم النفسي والوقاية الصحية</label><select id="eq_psy"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات الأنشطة الجوارية والتطوع</label><select id="eq_vol"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات تعزيز قدرات الشباب والتكوين</label><select id="eq_form"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات مكتبية</label><select id="eq_bur"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>وسائل إعلامية رقمية وشاشات عرض</label><select id="eq_num"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>مكيفات هواء</label><select id="eq_clim"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات التدفئة</label><select id="eq_chauf"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>تجهيزات الاستقبال والراحة</label><select id="eq_acc"><option>موجودة وكافية</option><option>موجودة وغير كافية</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>قاعات التسلية الداخلية</label><select id="eq_loisirs"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>مخزن مواد التنظيف</label><select id="eq_nettoyage"><option>موجود</option><option>غير موجود</option></select></div>
+        <div class="field"><label>مخزن الوسائل والعتاد المتنوعة</label><select id="eq_stock"><option>موجود</option><option>غير موجود</option></select></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">أ — الوسائل المادية المطلوبة</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-besoins-mat">
+        <thead><tr><th>#</th><th>التجهيز المطلوب</th><th>الوصف</th><th>العدد</th><th>التخصيص</th><th>الغرض من الطلب</th><th></th></tr></thead>
+        <tbody id="tbody-besoins-mat"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-besoins-mat',['','','','',''])">+ إضافة وسيلة مادية</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ب — التجهيزات البيداغوجية المطلوبة</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-besoins-ped">
+        <thead><tr><th>#</th><th>التجهيز المطلوب</th><th>الوصف</th><th>العدد</th><th>التخصيص</th><th>الغرض من الطلب</th><th></th></tr></thead>
+        <tbody id="tbody-besoins-ped"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-besoins-ped',['','','','',''])">+ إضافة تجهيز بيداغوجي</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ج — التجهيز والعتاد الغير مستغَل</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-inutilise">
+        <thead><tr><th>#</th><th>العتاد الغير مستغَل</th><th>العدد</th><th>الحالة</th><th>العتاد المطلوب للتبديل</th><th>العدد</th><th>الغرض</th><th></th></tr></thead>
+        <tbody id="tbody-inutilise"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-inutilise',['','','صالح|معطَّل|مهترئ','','',''])">+ إضافة عتاد غير مستغَل</button>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(2)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(4)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="sec-4">
+    <div class="sec-head" style="background:var(--amber-light)">
+      <h2 style="color:#633806">مخطط العمل — حصيلة الموسم السابق</h2>
+      <span class="sec-badge" style="background:var(--amber);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+      <div class="warn-box">أدخل معطيات الموسم السابق للمقارنة والتقييم. إذا كانت السنة الأولى اترك هذا القسم فارغاً.</div>
+      <div class="form-grid">
+        <div class="field"><label>إجمالي المنخرطين (الموسم السابق)</label><input type="number" id="total_membres_prev" placeholder="0"></div>
+        <div class="field"><label>تاريخ الإحصاء</label><input type="date" id="date_stat_prev"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">أ — حصيلة الأنشطة الدائمة</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-bilan-perm">
+        <thead><tr><th>#</th><th>النشاط</th><th>عدد النوادي</th><th>عدد المنخرطين</th><th>عدد المؤطرين</th><th>المجموع</th><th></th></tr></thead>
+        <tbody id="tbody-bilan-perm"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-bilan-perm',['','','','',''])">+ إضافة نشاط دائم</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ب — حصيلة الأنشطة المؤقتة والترفيهية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-bilan-temp">
+        <thead><tr><th>#</th><th>النشاط</th><th>عدد النوادي</th><th>عدد المنخرطين</th><th>عدد المؤطرين</th><th>المجموع</th><th></th></tr></thead>
+        <tbody id="tbody-bilan-temp"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-bilan-temp',['','','','',''])">+ إضافة نشاط مؤقت</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ج — المشاركة في الفعاليات والمسابقات</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-bilan-comp">
+        <thead><tr><th>#</th><th>نوع التظاهرة</th><th>نوع النشاط</th><th>الجهة المنظمة</th><th>المستوى</th><th>النتائج المحققة</th><th></th></tr></thead>
+        <tbody id="tbody-bilan-comp"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-bilan-comp',['','','','محلي|وطني|دولي',''])">+ إضافة تظاهرة</button>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(3)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(5)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-5">
+    <div class="sec-head" style="background:var(--amber-light)">
+      <h2 style="color:#633806">الأنشطة والخدمات المقدمة للموسم الجديد</h2>
+      <span class="sec-badge" style="background:var(--amber);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="sub-title">أ — الأنشطة الدائمة (طبقاً للمدونة المعتمدة)</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-perm">
+        <thead><tr><th>#</th><th>رقم الميدان</th><th>رقم النادي</th><th>اسم النادي</th><th>توقيت النشاط</th><th>شروط الانخراط</th><th>حقوق الانخراط (دج)</th><th></th></tr></thead>
+        <tbody id="tbody-perm"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-perm',['','','','','',''])">+ إضافة نشاط دائم</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ب — الأنشطة المؤقتة والحرة والترفيه والهواء الطلق</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-temp">
+        <thead><tr><th>#</th><th>تسمية النشاط</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>شروط الاستفادة</th><th>مبلغ المشاركة (دج)</th><th></th></tr></thead>
+        <tbody id="tbody-temp"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-temp',['','','','',''])">+ إضافة نشاط مؤقت</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ج — رزنامة نشاطات الإعلام والاتصال والاستقبال</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-info">
+        <thead><tr><th>#</th><th>نوع العملية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+        <tbody id="tbody-info"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-info',['','','','',''])">+ إضافة عملية إعلامية</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">د — رزنامة خلية الإصغاء ووقاية صحة الشباب</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-ecoute">
+        <thead><tr><th>#</th><th>نوع العملية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+        <tbody id="tbody-ecoute"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-ecoute',['','','','',''])">+ إضافة عملية إصغاء</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">هـ — رزنامة برنامج الرحلات والتبادلات</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-voyages">
+        <thead><tr><th>#</th><th>نوع العملية</th><th>المكان</th><th>الفترة الزمنية</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+        <tbody id="tbody-voyages"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-voyages',['','','','',''])">+ إضافة رحلة</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">و — رزنامة النشاطات الرياضية والتسلية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-sport">
+        <thead><tr><th>#</th><th>نوع العملية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+        <tbody id="tbody-sport"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-sport',['','','','',''])">+ إضافة نشاط رياضي</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ي — الاستعدادات للمشاركة في الفعاليات والمسابقات الشبابية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-compet">
+        <thead><tr><th>#</th><th>الفعالية</th><th>الفترة الزمنية</th><th>التاريخ المتوقع</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+        <tbody id="tbody-compet"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-compet',['','','','',''])">+ إضافة مسابقة</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ك — برنامج الاحتفال بالأعياد الوطنية والدينية والعالمية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-fetes">
+        <thead><tr><th>#</th><th>المناسبة</th><th>التاريخ</th><th>العمليات المقترحة</th><th>أهداف العملية</th><th>الفئة المستهدفة</th><th></th></tr></thead>
+        <tbody id="tbody-fetes"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-fetes',['','','','',''])">+ إضافة مناسبة</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">م — الأنشطة المؤطَّرة من طرف الحركة الجمعوية (تعاقد)</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-conv">
+        <thead><tr><th>#</th><th>نوع النشاط</th><th>الجمعية المؤطِّرة</th><th>طابع الجمعية</th><th>المؤهلات المطلوبة</th><th>أسباب الشراكة</th><th></th></tr></thead>
+        <tbody id="tbody-conv"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-conv',['','','','',''])">+ إضافة نشاط جمعوي</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">ن — الخدمات المقدمة خارج الميزانية OHB (طبقاً للقرار المؤرخ في 29 مارس 2022)</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-ohb">
+        <thead><tr><th>#</th><th>نوع الخدمة</th><th>شروط الاستفادة</th><th>الفضاءات المخصصة</th><th>سعر الخدمة (دج)</th><th>ملاحظات</th><th></th></tr></thead>
+        <tbody id="tbody-ohb"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-ohb',['','','','',''])">+ إضافة خدمة OHB</button>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(4)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(6)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+  <div class="section" id="sec-6">
+    <div class="sec-head" style="background:var(--amber-light)">
+      <h2 style="color:#633806">المحور الثالث — التنظيم البيداغوجي</h2>
+      <span class="sec-badge" style="background:var(--amber);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="sub-title">وضعية المشاريع البيداغوجية</div>
+      <div class="form-grid">
+        <div class="field"><label>عدد المشاريع البيداغوجية للمنشطين</label><input type="number" id="nb_proj_ped" placeholder="0"></div>
+        <div class="field"><label>الحالة</label><select id="etat_proj_ped"><option>مصادق عليها</option><option>غير مصادق عليها</option></select></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">اللجنة البيداغوجية للمؤسسة</div>
+      <div class="form-grid">
+        <div class="field"><label>وجود اللجنة</label><select id="ljn_exist"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>مدى فعالية اللجنة</label><select id="ljn_active"><option>فعّالة</option><option>غير فعّالة</option></select></div>
+        <div class="field"><label>تاريخ محضر التنصيب</label><input type="date" id="ljn_date"></div>
+        <div class="field"><label>رقم وتاريخ مقرر الإنشاء</label><input type="text" id="ljn_ref" placeholder="الرقم والتاريخ"></div>
+        <div class="field form-full"><label>أسباب عدم تفعيل اللجنة (إن وُجدت)</label><input type="text" id="ljn_reasons" placeholder="أسباب عدم الفعالية إن وُجدت..."></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">نقطة إعلام الشباب PIJ (استقبال وتوجيه — إعلام رقمي)</div>
+      <div class="form-grid">
+        <div class="field"><label>وجود نقطة الإعلام</label><select id="pij_exist"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>خلية الاستقبال والتوجيه — القائمون</label><input type="text" id="pij_accueil" placeholder="الأسماء والمؤهلات"></div>
+        <div class="field"><label>خلية تنظيم التظاهرات — القائمون</label><input type="text" id="pij_events" placeholder="الأسماء والمؤهلات"></div>
+        <div class="field"><label>خلية الإعلام السمعي البصري الرقمي</label><input type="text" id="pij_media" placeholder="الأسماء والمؤهلات"></div>
+        <div class="field"><label>تنظيم التظاهرات والفعاليات</label><select id="pij_act1"><option>مفعَّل</option><option>غير مفعَّل</option></select></div>
+        <div class="field"><label>تحيين وإثراء المعطيات</label><select id="pij_act2"><option>مفعَّل</option><option>غير مفعَّل</option></select></div>
+        <div class="field"><label>الترويج لنشاطات المؤسسة</label><select id="pij_act3"><option>مفعَّل</option><option>غير مفعَّل</option></select></div>
+        <div class="field"><label>إنجاز الدعائم الإعلامية</label><select id="pij_act4"><option>مفعَّل</option><option>غير مفعَّل</option></select></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">خلية الإصغاء ووقاية صحة الشباب (محاربة الآفات الاجتماعية)</div>
+      <div class="form-grid">
+        <div class="field"><label>وجود الخلية</label><select id="cel_exist"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>أسماء القائمين والمكلفين / مؤهلاتهم</label><input type="text" id="cel_membres" placeholder="الأسماء والمؤهلات"></div>
+        <div class="field"><label>الأيام التحسيسية والتظاهرات</label><select id="cel_act"><option>مفعَّلة</option><option>غير مفعَّلة</option></select></div>
+        <div class="field"><label>العدد المبرمج للأيام التحسيسية</label><input type="number" id="cel_nb" placeholder="0"></div>
+        <div class="field"><label>إنجاز الدعائم الإعلامية لصحة الشباب</label><select id="cel_dex"><option>مفعَّلة</option><option>غير مفعَّلة</option></select></div>
+        <div class="field"><label>عدد الدعائم المبرمجة</label><input type="number" id="cel_dex_nb" placeholder="0"></div>
+        <div class="field"><label>تشخيص الحالات المختلفة</label><select id="cel_diag"><option>مفعَّل</option><option>غير مفعَّل</option></select></div>
+        <div class="field"><label>عدد الحالات المشخَّصة</label><input type="number" id="cel_diag_nb" placeholder="0"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">نوادي الشباب (Clubs)</div>
+      <div class="form-grid">
+        <div class="field"><label>وجود النوادي</label><select id="clubs_exist"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>العدد المبرمج</label><input type="number" id="clubs_nb" placeholder="0"></div>
+        <div class="field"><label>تسمية النوادي</label><input type="text" id="clubs_noms" placeholder="رسم، موسيقى، مسرح، رياضة، برمجة..."></div>
+        <div class="field"><label>أوقات عمل المؤسسة</label><select id="horaires"><option>الفترة الصباحية والمسائية</option><option>الفترة الصباحية فقط</option><option>الفترة المسائية فقط</option><option>الفترة الليلية</option></select></div>
+        <div class="field"><label>عدد المنخرطين — إناث</label><input type="number" id="clubs_f" placeholder="0"></div>
+        <div class="field"><label>عدد المنخرطين — ذكور</label><input type="number" id="clubs_m" placeholder="0"></div>
+        <div class="field"><label>وضعية الاتفاقية مع الجمعيات</label><select id="clubs_conv"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>عدد الاتفاقيات</label><input type="number" id="clubs_conv_nb" placeholder="0"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">جلسات الحوار والاستماع إلى الشباب</div>
+      <div class="form-grid">
+        <div class="field"><label>وجود جلسات الحوار</label><select id="dialogue_exist"><option>موجودة</option><option>غير موجودة</option></select></div>
+        <div class="field"><label>عدد الجلسات المتوقعة</label><input type="number" id="dialogue_nb" placeholder="0"></div>
+      </div>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(5)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(7)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-7">
+    <div class="sec-head" style="background:var(--amber-light)">
+      <h2 style="color:#633806">وضعية الجمعيات الناشطة داخل المؤسسة</h2>
+      <span class="sec-badge" style="background:var(--amber);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="sub-title">الجمعيات المتعاقدة مع الديوان (التسيير الجزئي للنشاطات)</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-assoc-conv">
+        <thead><tr>
+          <th>#</th><th>تسمية الجمعية</th><th>رئيس الجمعية</th><th>طابع الجمعية</th>
+          <th>نوع النشاط</th><th>رقم الاعتماد وتاريخه</th><th>الهيئة المانحة للاعتماد</th>
+          <th>رقم الاتفاقية وتاريخها</th><th>النشاطات المتعاقد لتأطيرها</th>
+          <th>عدد المنخرطين (ذ/إ)</th><th>مؤهلات المنشطين</th><th></th>
+        </tr></thead>
+        <tbody id="tbody-assoc-conv"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-assoc-conv',['','','محلية|ولائية|ما بين الولايات|وطنية','','','','','','',''])">+ إضافة جمعية متعاقدة</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">الجمعيات الناشطة داخل المؤسسة (غير المتعاقدة مع الديوان)</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-assoc-libre">
+        <thead><tr><th>#</th><th>اسم الجمعية</th><th>رقم/تاريخ الاعتماد</th><th>طابع الجمعية</th><th>رئيس الجمعية</th><th>نوع النشاط المؤطَّر</th><th></th></tr></thead>
+        <tbody id="tbody-assoc-libre"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-assoc-libre',['','','محلية|ولائية|وطنية','',''])">+ إضافة جمعية غير متعاقدة</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">قائمة المكاتب والفضاءات والعتاد المستغَل من طرف الجمعيات</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-assoc-espace">
+        <thead><tr><th>#</th><th>اسم الجمعية</th><th>تعيين الفضاءات</th><th>تاريخ بداية الاستغلال</th><th>تعيين العتاد أو التجهيز</th><th>رقم الجرد</th><th></th></tr></thead>
+        <tbody id="tbody-assoc-espace"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-assoc-espace',['','','','',''])">+ إضافة فضاء مستغَل</button>
+
+      <div class="divider"></div>
+      <div class="sub-title">وضعية الفضاءات الرياضية واستعمال النوادي والجمعيات</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-assoc-sport">
+        <thead><tr><th>#</th><th>اسم الجمعية</th><th>النشاط الرياضي</th><th>تعيين الفضاءات</th><th>اسم ولقب المؤطِّر</th><th>عدد الحصص/الأسبوع</th><th></th></tr></thead>
+        <tbody id="tbody-assoc-sport"></tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRow('tbody-assoc-sport',['','','','',''])">+ إضافة نشاط رياضي للجمعية</button>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(6)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(8)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-8">
+    <div class="sec-head" style="background:var(--coral-light)">
+      <h2 style="color:#712B13">الجزء الرابع — الميزانية التقديرية للأنشطة</h2>
+      <span class="sec-badge" style="background:var(--coral);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+      <div class="info-box">يُعدُّ هذا الجدول المدير مع الوكيل الفرعي للإيرادات والنفقات، ثم يُعرض على اللجنة البيداغوجية لإبداء الرأي والمصادقة.</div>
+
+      <div class="sub-title">جدول 1 — النفقات التقديرية</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-depenses">
+        <thead><tr><th>#</th><th>البند الرئيسي للنفقات</th><th>البند الفرعي للنفقات</th><th>وصف مختصر</th><th>المبلغ التقديري (دج)</th><th></th></tr></thead>
+        <tbody id="tbody-depenses">
+          <tr><td>1</td><td><input type="text" value="مصاريف تكاليف التشغيل"></td><td><input type="text" value="فواتير الماء والكهرباء والغاز"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>2</td><td><input type="text" value="مصاريف تكاليف التشغيل"></td><td><input type="text" value="خدمات الاتصالات والإنترنت"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>3</td><td><input type="text" value="مصاريف تكاليف التشغيل"></td><td><input type="text" value="خدمات الصيانة والتصليح"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>4</td><td><input type="text" value="مصاريف تكاليف التشغيل"></td><td><input type="text" value="الترطيب (بالتوقيت الجزئي)"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>5</td><td><input type="text" value="مصاريف تكاليف التشغيل"></td><td><input type="text" value="التوثيق والطباعة"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>6</td><td><input type="text" value="مصاريف الأنشطة والنوادي"></td><td><input type="text" value="تكاليف تنظيم ورشات العمل والنوادي"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>7</td><td><input type="text" value="مصاريف الأنشطة والنوادي"></td><td><input type="text" value="تكاليف الرحلات والتبادلات"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>8</td><td><input type="text" value="مصاريف الأنشطة والنوادي"></td><td><input type="text" value="تكاليف الفعاليات الثقافية والفنية والعروض"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>9</td><td><input type="text" value="مصاريف الأنشطة والنوادي"></td><td><input type="text" value="جوائز وهدايا للمشاركين"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>10</td><td><input type="text" value="مصاريف الأنشطة والنوادي"></td><td><input type="text" value="إكراميات الاستقبال للمنخرطين"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>11</td><td><input type="text" value="مصاريف الأنشطة والنوادي"></td><td><input type="text" value="النقل والإطعام والإيواء"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>12</td><td><input type="text" value="مصاريف التجهيزات والمعدات"></td><td><input type="text" value="شراء تجهيزات مكتبية"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>13</td><td><input type="text" value="مصاريف التجهيزات والمعدات"></td><td><input type="text" value="شراء معدات رياضية وثقافية"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>14</td><td><input type="text" value="مصاريف التجهيزات والمعدات"></td><td><input type="text" value="صيانة وتصليح التجهيزات"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>15</td><td><input type="text" value="مصاريف متنوعة وغير متوقعة"></td><td><input type="text" value="مصاريف إدارية متفرقة"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+        </tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addDepRow()">+ إضافة بند مصروف</button>
+      <div style="text-align:left;margin-top:12px;font-size:15px;font-weight:700;color:var(--coral)">
+        الإجمالي العام للميزانية التقديرية (النفقات): <span id="total-dep" style="font-size:18px">0</span> دج
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">جدول 2 — الإيرادات والمداخيل من الأنشطة والخدمات (بعنوان الموسم السابق)</div>
+      <div style="overflow-x:auto"><table class="dyn-table" id="table-recettes">
+        <thead><tr><th>#</th><th>البند الرئيسي</th><th>نوع النشاط أو الخدمة</th><th>وصف موجز</th><th>عدد المستفيدين</th><th>المبلغ المحصَّل (دج)</th><th></th></tr></thead>
+        <tbody id="tbody-recettes">
+          <tr><td>1</td><td><input type="text" value="حقوق الانخراط"></td><td><input type="text" placeholder="نوع النشاط"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>2</td><td><input type="text" value="المشاركة في النشاطات"></td><td><input type="text" placeholder="نوع النشاط"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>3</td><td><input type="text" value="الإيواء"></td><td><input type="text" placeholder="نوع الخدمة"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>4</td><td><input type="text" value="الإطعام"></td><td><input type="text" placeholder="نوع الخدمة"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>5</td><td><input type="text" value="مساهمة الجمعيات المتعاقدة"></td><td><input type="text" placeholder="اسم الجمعية"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+          <tr><td>6</td><td><input type="text" value="خدمات متنوعة (OHB)"></td><td><input type="text" placeholder="نوع الخدمة"></td><td><input type="text" placeholder="وصف"></td><td><input type="number" placeholder="0"></td><td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td><td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>
+        </tbody>
+      </table></div>
+      <button class="btn-add-row" onclick="addRecRow()">+ إضافة مصدر إيراد</button>
+      <div style="text-align:left;margin-top:12px;font-size:15px;font-weight:700;color:var(--green)">
+        المجموع العام للإيرادات: <span id="total-rec" style="font-size:18px">0</span> دج
+      </div>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(7)">→ السابق</button>
+        <button class="btn-nav primary" onclick="goStep(9)">التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-9">
+    <div class="sec-head" style="background:var(--purple-light)">
+      <h2 style="color:#3C3489">الجزء الخامس — التقييم والملاحظات والتوقيعات</h2>
+      <span class="sec-badge" style="background:var(--purple);color:#fff">إلزامي</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="sub-title">أنواع التقييم المعتمدة وآلياتها</div>
+      <div class="form-grid">
+        <div class="field"><label>أدوات التقييم القبلي — قبل الانطلاق</label><textarea id="eval_pre" placeholder="استبيانات أولية، مقابلات مع الشباب والمؤطرين، تحليل الموارد المتاحة قبل بداية الموسم..."></textarea></div>
+        <div class="field"><label>أدوات التقييم المرحلي — أثناء التنفيذ</label><textarea id="eval_form" placeholder="ملاحظات يومية للمؤطرين، تقارير أسبوعية وشهرية، استبيانات قصيرة بعد كل نشاط..."></textarea></div>
+        <div class="field form-full"><label>أدوات التقييم النهائي — في الختام</label><textarea id="eval_post" placeholder="استبيانات شاملة للشباب والمؤطرين، تقارير ختامية، مقارنة النتائج بالأهداف المحددة، دراسات الحالة..."></textarea></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">المؤشرات الكمية للتقييم</div>
+      <div class="form-grid-3">
+        <div class="field"><label>عدد الشباب المشاركين المتوقع</label><input type="number" id="ind_participants" placeholder="0"></div>
+        <div class="field"><label>عدد الأنشطة الدائمة المبرمجة</label><input type="number" id="ind_activites_perm" placeholder="0"></div>
+        <div class="field"><label>عدد الأنشطة المؤقتة المبرمجة</label><input type="number" id="ind_activites_temp" placeholder="0"></div>
+        <div class="field"><label>عدد الشراكات الجمعوية</label><input type="number" id="ind_partenariats" placeholder="0"></div>
+        <div class="field"><label>عدد التظاهرات والمسابقات</label><input type="number" id="ind_evenements" placeholder="0"></div>
+        <div class="field"><label>عدد برامج التوعية المبرمجة</label><input type="number" id="ind_sensibilisation" placeholder="0"></div>
+        <div class="field"><label>عدد المشاريع الشبابية المدعومة</label><input type="number" id="ind_projets" placeholder="0"></div>
+        <div class="field"><label>عدد الزوار للفعاليات المفتوحة</label><input type="number" id="ind_visiteurs" placeholder="0"></div>
+        <div class="field"><label>نسبة الحضور المتوقعة في الورشات</label><input type="text" id="ind_presence" placeholder="مثال: 80%"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">المؤشرات النوعية للتقييم</div>
+      <div class="field"><label>آلية قياس رضا الشباب عن الأنشطة</label><textarea id="qual_satisfaction" placeholder="استبيانات الرضا، الجلسات الحوارية، ملاحظة التفاعل أثناء الأنشطة..."></textarea></div>
+      <div class="field"><label>آلية قياس تغيّر السلوكيات نحو الإيجابية</label><textarea id="qual_comportement" placeholder="ملاحظات المشرفين، استبيانات قبلية وبعدية، متابعة المنخرطين..."></textarea></div>
+      <div class="field"><label>آلية تقييم اكتساب المهارات الجديدة</label><textarea id="qual_competences" placeholder="اختبارات عملية، معارض إنتاجات الشباب، ملاحظة ميدانية مباشرة..."></textarea></div>
+
+      <div class="divider"></div>
+      <div class="sub-title">ملاحظات عامة حول البرنامج التربوي</div>
+      <div class="field"><label>الصعوبات والعراقيل التي تواجه تنفيذ البرنامج</label>
+        <textarea id="difficultes" rows="4" placeholder="صِف الصعوبات والعراقيل التي تواجه المؤسسة في تنفيذ برنامجها التربوي..."></textarea>
+      </div>
+      <div class="field"><label>التقدير العام لظروف تسيير المؤسسة</label>
+        <select id="appreciation"><option>جيد جداً</option><option>جيد</option><option>متوسط</option><option>غير كافٍ</option></select>
+      </div>
+      <div class="field"><label>الاقتراحات والتوصيات لترقية النشاطات واستعمال المؤسسة</label>
+        <textarea id="recommandations" rows="4" placeholder="اقتراحاتك وتوصياتك لتحسين البرنامج التربوي وترقية النشاطات في الموسم القادم..."></textarea>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sub-title">بيانات التوقيع والمصادقة</div>
+      <div class="form-grid">
+        <div class="field"><label>مكان التحرير</label><input type="text" id="lieu_sign" placeholder="مثال: البليدة"></div>
+        <div class="field"><label>تاريخ التحرير</label><input type="date" id="date_sign"></div>
+        <div class="field"><label>اسم ولقب مدير الديوان</label><input type="text" id="dir_odej" placeholder="اسم مدير ديوان مؤسسات الشباب"></div>
+        <div class="field"><label>اسم ولقب المفتش المنسق</label><input type="text" id="inspecteur" placeholder="اسم المفتش المنسق"></div>
+      </div>
+
+      <div class="btn-toolbar">
+        <button class="btn-nav" onclick="goStep(8)">→ السابق</button>
+        <button class="btn-nav primary" onclick="exportDoc()">📄 توليد الوثيقة الرسمية</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ─── NAVIGATION ───
+let currentStep = 0;
+const TOTAL = 10;
+
+function goStep(n) {
+  document.getElementById('sec-' + currentStep).classList.remove('active');
+  document.getElementById('sec-' + n).classList.add('active');
+  document.querySelectorAll('.step-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === n);
+    if (i < n) b.classList.add('done'); else b.classList.remove('done');
+  });
+  document.getElementById('progress').style.width = ((n + 1) / TOTAL * 100) + '%';
+  currentStep = n;
+  window.scrollTo(0, 0);
+}
+
+// ─── CHECKBOX TOGGLE ───
+function toggleCheck(el) {
+  el.closest('.radio-item').classList.toggle('checked', el.checked);
+}
+document.querySelectorAll('.radio-item input[type=checkbox]').forEach(cb => {
+  if (cb.checked) cb.closest('.radio-item').classList.add('checked');
+});
+
+// ─── DYNAMIC TABLE ROWS ───
+function addRow(tbodyId, fields) {
+  const tbody = document.getElementById(tbodyId);
+  const n = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  let cells = '<td>' + n + '</td>';
+  fields.forEach(f => {
+    if (f.includes('|')) {
+      const opts = f.split('|').map(o => '<option>' + o + '</option>').join('');
+      cells += '<td><select style="font-family:Tajawal,sans-serif;font-size:13px;border:none;background:transparent;width:100%">' + opts + '</select></td>';
+    } else {
+      cells += '<td><input type="text" placeholder="..." style="width:100%"></td>';
+    }
+  });
+  cells += '<td><button class="btn-del" onclick="delRow(this)">✕</button></td>';
+  tr.innerHTML = cells;
+  tbody.appendChild(tr);
+}
+
+function delRow(btn) {
+  const tbody = btn.closest('tbody');
+  btn.closest('tr').remove();
+  tbody.querySelectorAll('tr').forEach((r, i) => {
+    if (r.cells[0]) r.cells[0].textContent = i + 1;
+  });
+}
+
+function addDepRow() {
+  const tbody = document.getElementById('tbody-depenses');
+  const n = tbody.rows.length + 1;
+  tbody.insertAdjacentHTML('beforeend',
+    `<tr><td>${n}</td>
+    <td><input type="text" placeholder="البند الرئيسي"></td>
+    <td><input type="text" placeholder="البند الفرعي"></td>
+    <td><input type="text" placeholder="وصف مختصر"></td>
+    <td><input type="number" placeholder="0" class="montant-dep" oninput="calcTotal()"></td>
+    <td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>`
+  );
+}
+
+function addRecRow() {
+  const tbody = document.getElementById('tbody-recettes');
+  const n = tbody.rows.length + 1;
+  tbody.insertAdjacentHTML('beforeend',
+    `<tr><td>${n}</td>
+    <td><input type="text" placeholder="البند الرئيسي"></td>
+    <td><input type="text" placeholder="نوع النشاط أو الخدمة"></td>
+    <td><input type="text" placeholder="وصف موجز"></td>
+    <td><input type="number" placeholder="0"></td>
+    <td><input type="number" placeholder="0" class="montant-rec" oninput="calcTotal()"></td>
+    <td><button class="btn-del" onclick="delRow(this);calcTotal()">✕</button></td></tr>`
+  );
+}
+
+// ─── BUDGET TOTALS ───
+function calcTotal() {
+  let dep = 0, rec = 0;
+  document.querySelectorAll('.montant-dep').forEach(i => dep += parseFloat(i.value) || 0);
+  document.querySelectorAll('.montant-rec').forEach(i => rec += parseFloat(i.value) || 0);
+  document.getElementById('total-dep').textContent = dep.toLocaleString('fr-DZ');
+  document.getElementById('total-rec').textContent = rec.toLocaleString('fr-DZ');
+}
+
+// ─── LOCAL STORAGE ───
+function saveLocal() {
+  const data = {};
+  document.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.id) data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  localStorage.setItem('prog_tarbawi_v3', JSON.stringify(data));
+  showToast('✅ تم الحفظ المؤقت في المتصفح');
+}
+
+function loadLocal() {
+  const raw = localStorage.getItem('prog_tarbawi_v3');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    Object.entries(data).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) { if (el.type === 'checkbox') el.checked = val; else el.value = val; }
+    });
+    calcTotal();
+    showToast('📂 تم استرجاع البيانات المحفوظة');
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── HELPERS ───
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || '—') : '—';
+}
+
+function getChecked(name) {
+  return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`))
+    .map(c => c.value).join(' — ') || '—';
+}
+
+function tableToHTML(tbodyId, headers) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody || tbody.rows.length === 0)
+    return '<p style="color:#999;font-size:13px;font-style:italic;padding:6px 0">لا توجد بيانات مدخَلة.</p>';
+  let h = '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:5px">';
+  h += '<tr>' + headers.map(hh =>
+    `<th style="background:#E1F5EE;color:#085041;padding:7px 9px;border:0.5px solid #c5e8da;text-align:right;font-weight:700;font-size:12px">${hh}</th>`
+  ).join('') + '</tr>';
+  Array.from(tbody.rows).forEach((row, ri) => {
+    h += `<tr style="background:${ri % 2 === 0 ? '#fff' : '#fafaf8'}">`;
+    Array.from(row.cells).forEach((cell, ci) => {
+      if (ci < row.cells.length - 1) {
+        const inp = cell.querySelector('input,select,textarea');
+        const val = inp ? inp.value : cell.textContent;
+        h += `<td style="padding:7px 9px;border:0.5px solid #e0dfd8;vertical-align:top">${val || '—'}</td>`;
+      }
+    });
+    h += '</tr>';
+  });
+  return h + '</table>';
+}
+
+// ─── EXPORT DOCUMENT ───
+function exportDoc() {
+  const depTotal = document.getElementById('total-dep').textContent;
+  const recTotal = document.getElementById('total-rec').textContent;
+  const clubsTotal = (parseInt(v('clubs_f')) || 0) + (parseInt(v('clubs_m')) || 0);
+
+  const doc = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>البرنامج التربوي — ${v('nom_inst')} — ${v('saison')}</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;direction:rtl;background:#f4f3ef;color:#2c2c2a;font-size:14px}
+.page{max-width:960px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.print-btn{position:fixed;top:1rem;left:1rem;background:#1D9E75;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;z-index:99;box-shadow:0 2px 10px rgba(0,0,0,0.2)}
+.print-btn:hover{background:#085041}
+@media print{.print-btn{display:none}body{background:#fff}.page{padding:.5rem}.part{break-inside:avoid;page-break-inside:avoid}}
+.cover{background:linear-gradient(135deg,#1D9E75,#085041);border-radius:16px;padding:2.5rem 2.25rem;color:#fff;margin-bottom:1.25rem;-webkit-print-color-adjust:exact;print-color-adjust:exact;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;left:-60px;top:-60px;width:220px;height:220px;background:rgba(255,255,255,0.07);border-radius:50%}
+.eye{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7;margin-bottom:.5rem}
+.cover h1{font-size:24px;font-weight:800;margin-bottom:.5rem}
+.cover .sub{font-size:14px;opacity:.88;line-height:1.6}
+.cover .meta{display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:1.25rem;font-size:13px;opacity:.85}
+.part{background:#fff;border-radius:14px;border:0.5px solid #e0dfd8;margin-bottom:1.1rem;overflow:hidden}
+.ph{padding:.9rem 1.35rem;display:flex;align-items:center;gap:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ph h2{font-size:16px;font-weight:800;flex:1}
+.pb{padding:1.1rem 1.35rem}
+.sec{margin-bottom:1rem}
+.sec:last-child{margin-bottom:0}
+.stitle{font-size:13px;font-weight:700;margin-bottom:.55rem;padding-bottom:4px;border-bottom:2px solid #E1F5EE;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
+.fi{background:#f9f9f7;border-radius:7px;padding:.55rem .8rem;border:0.5px solid #e8e8e2}
+.fl{font-size:11px;font-weight:700;color:#888;margin-bottom:2px}
+.fv{font-size:13.5px;color:#2c2c2a;font-weight:500;line-height:1.5}
+.ff{background:#f9f9f7;border-radius:7px;padding:.55rem .8rem;border:0.5px solid #e8e8e2;margin-bottom:.5rem}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.sign-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1rem}
+.sign-box{border:0.5px solid #e0dfd8;border-radius:10px;padding:1rem;text-align:center}
+.sign-label{font-size:11.5px;font-weight:700;color:#888;margin-bottom:.5rem}
+.sign-name{font-size:13.5px;font-weight:700;margin-bottom:.5rem;min-height:22px}
+.sign-line{border-top:1px dashed #ccc;margin-top:3rem;padding-top:.4rem;font-size:11px;color:#aaa}
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
+<div class="page">
+
+<div class="cover">
+  <div class="eye">الجمهورية الجزائرية الديمقراطية الشعبية — وزارة الشباب — ديوان مؤسسات الشباب</div>
+  <h1>البرنامج التربوي لمؤسسة الشباب</h1>
+  <div class="sub">${v('type_institution')} — ${v('nom_inst')}</div>
+  <div class="meta">
+    <span>📅 الموسم النشطوي: ${v('saison')}</span>
+    <span>📍 ${v('commune')} — ${v('daira')}</span>
+    <span>👤 المدير: ${v('dir_nom')}</span>
+    <span>📄 تاريخ الإعداد: ${v('date_sign')}</span>
+  </div>
+</div>
+
+<div class="part">
+  <div class="ph" style="background:#E1F5EE"><h2 style="color:#085041">الجزء الأول — الإطار العام للبرنامج التربوي</h2><span class="badge" style="background:#1D9E75;color:#fff">1</span></div>
+  <div class="pb">
+    <div class="sec">
+      <div class="stitle" style="color:#1D9E75"><span class="dot" style="background:#1D9E75"></span>الهدف العام</div>
+      <div class="ff"><div class="fv">${v('objectif_general')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#1D9E75"><span class="dot" style="background:#1D9E75"></span>الأهداف الطويلة المدى (موسم كامل)</div>
+      <div class="ff"><div class="fv">1. ${v('obj_long1')}</div></div>
+      <div class="ff"><div class="fv">2. ${v('obj_long2')}</div></div>
+      <div class="ff"><div class="fv">3. ${v('obj_long3')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#1D9E75"><span class="dot" style="background:#1D9E75"></span>الأهداف القصيرة المدى (ثلاثة أشهر)</div>
+      <div class="ff"><div class="fv">1. ${v('obj_short1')}</div></div>
+      <div class="ff"><div class="fv">2. ${v('obj_short2')}</div></div>
+      <div class="ff"><div class="fv">3. ${v('obj_short3')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#1D9E75"><span class="dot" style="background:#1D9E75"></span>الأهداف التربوية التفصيلية</div>
+      <div class="ff"><div class="fl">الإعلام وتوجيه الشباب</div><div class="fv">${v('obj_info')}</div></div>
+      <div class="ff"><div class="fl">تنشيط الشباب وتنمية قدراتهم</div><div class="fv">${v('obj_animation')}</div></div>
+      <div class="ff"><div class="fl">تعزيز المواطنة والمشاركة المجتمعية</div><div class="fv">${v('obj_citoyennete')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#1D9E75"><span class="dot" style="background:#1D9E75"></span>المحاور التربوية المعتمدة</div>
+      <div class="ff"><div class="fv">${getChecked('mahwar')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#1D9E75"><span class="dot" style="background:#1D9E75"></span>آليات التنفيذ والنتائج المنتظرة</div>
+      <div class="ff"><div class="fl">آليات التنفيذ</div><div class="fv">${v('aliyat')}</div></div>
+      <div class="ff"><div class="fl">النتائج المنتظرة</div><div class="fv">${v('resultats')}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="part">
+  <div class="ph" style="background:#E6F1FB"><h2 style="color:#0C447C">الجزء الثاني — الإطار الخاص بالمؤسسة</h2><span class="badge" style="background:#185FA5;color:#fff">2</span></div>
+  <div class="pb">
+    <div class="sec">
+      <div class="stitle" style="color:#185FA5"><span class="dot" style="background:#185FA5"></span>المحور الأول — تقديم المؤسسة</div>
+      <div class="grid2">
+        <div class="fi"><div class="fl">نوع المؤسسة</div><div class="fv">${v('type_institution')}</div></div>
+        <div class="fi"><div class="fl">اسم المؤسسة</div><div class="fv">${v('nom_inst')}</div></div>
+        <div class="fi"><div class="fl">البلدية</div><div class="fv">${v('commune')}</div></div>
+        <div class="fi"><div class="fl">الدائرة الإدارية</div><div class="fv">${v('daira')}</div></div>
+        <div class="fi"><div class="fl">رقم الهاتف</div><div class="fv">${v('tel_inst')}</div></div>
+        <div class="fi"><div class="fl">رقم الفاكس</div><div class="fv">${v('fax')}</div></div>
+        <div class="fi"><div class="fl">البريد الإلكتروني</div><div class="fv">${v('email_inst')}</div></div>
+        <div class="fi"><div class="fl">الفيسبوك / الموقع</div><div class="fv">${v('facebook')}</div></div>
+      </div>
+      <div class="ff" style="margin-top:.5rem"><div class="fl">العنوان الكامل</div><div class="fv">${v('adresse')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#185FA5"><span class="dot" style="background:#185FA5"></span>وصف الهياكل والبنايات</div>
+      <div class="grid3">
+        <div class="fi"><div class="fl">المساحة الكلية</div><div class="fv">${v('surface_totale')} م²</div></div>
+        <div class="fi"><div class="fl">المساحة المبنية</div><div class="fv">${v('surface_batie')} م²</div></div>
+        <div class="fi"><div class="fl">نوع البناء</div><div class="fv">${v('type_construction')}</div></div>
+        <div class="fi"><div class="fl">برنامج الإنجاز</div><div class="fv">${v('prog_realisation')}</div></div>
+        <div class="fi"><div class="fl">الملكية</div><div class="fv">${v('propriete')}</div></div>
+        <div class="fi"><div class="fl">تاريخ التسجيل</div><div class="fv">${v('date_enreg')}</div></div>
+        <div class="fi"><div class="fl">تاريخ التدشين</div><div class="fv">${v('date_inauguration')}</div></div>
+        <div class="fi"><div class="fl">آخر ترميم</div><div class="fv">${v('date_renovation')}</div></div>
+        <div class="fi"><div class="fl">دخول حيز الخدمة</div><div class="fv">${v('date_service')}</div></div>
+        <div class="fi"><div class="fl">رقم/تاريخ الإلحاق</div><div class="fv">${v('ref_ilhaq')}</div></div>
+        <div class="fi"><div class="fl">عدد القاعات</div><div class="fv">${v('nb_salles')}</div></div>
+        <div class="fi"><div class="fl">عدد المكاتب</div><div class="fv">${v('nb_bureaux')}</div></div>
+        <div class="fi"><div class="fl">قاعات العروض</div><div class="fv">${v('nb_salles_show')}</div></div>
+        <div class="fi"><div class="fl">عدد الأسرة</div><div class="fv">${v('nb_lits')}</div></div>
+        <div class="fi"><div class="fl">المراحيض</div><div class="fv">${v('nb_wc')}</div></div>
+        <div class="fi"><div class="fl">الفضاءات الرياضية</div><div class="fv">${v('espace_sport')}</div></div>
+        <div class="fi"><div class="fl">الملاعب</div><div class="fv">${v('terrains')}</div></div>
+        <div class="fi"><div class="fl">المساحات الخضراء</div><div class="fv">${v('espaces_verts')}</div></div>
+        <div class="fi"><div class="fl">ساحات التخييم</div><div class="fv">${v('camping')}</div></div>
+        <div class="fi"><div class="fl">الإنترنت/Wifi</div><div class="fv">${v('wifi')}</div></div>
+        <div class="fi"><div class="fl">الوسط</div><div class="fv">${v('milieu')}</div></div>
+        <div class="fi"><div class="fl">القرب من السكن</div><div class="fv">${v('proche_cite')}</div></div>
+      </div>
+      <div class="ff" style="margin-top:.5rem"><div class="fl">المحيط المدرسي والجامعي</div><div class="fv">${v('milieu_scolaire')}</div></div>
+      <div class="ff"><div class="fl">ملاحظات المحيط</div><div class="fv">${v('milieu_note')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#185FA5"><span class="dot" style="background:#185FA5"></span>المحور الثاني — الإمكانيات البشرية</div>
+      <div class="grid2">
+        <div class="fi"><div class="fl">مدير المؤسسة</div><div class="fv">${v('dir_nom')}</div></div>
+        <div class="fi"><div class="fl">الرتبة / الدرجة / المستخدم</div><div class="fv">${v('dir_grade')} / ${v('dir_echelon')} — ${v('dir_employeur')}</div></div>
+        <div class="fi"><div class="fl">تاريخ التعيين في الرتبة</div><div class="fv">${v('dir_date_grade')}</div></div>
+        <div class="fi"><div class="fl">تاريخ التعيين في المنصب</div><div class="fv">${v('dir_date_poste')}</div></div>
+        <div class="fi"><div class="fl">هاتف المدير</div><div class="fv">${v('dir_tel')}</div></div>
+        <div class="fi"><div class="fl">بريد المدير</div><div class="fv">${v('dir_email')}</div></div>
+        <div class="fi"><div class="fl">الوكيل الفرعي</div><div class="fv">${v('vak_nom')} — ${v('vak_grade')} (${v('vak_type')})</div></div>
+        <div class="fi"><div class="fl">المندوب المحلي للشباب</div><div class="fv">${v('del_nom')} — ${v('del_grade')} (${v('del_type')})</div></div>
+        <div class="fi"><div class="fl">إجمالي الإطارات البيداغوجية</div><div class="fv">${v('nb_ped_total')} (ديوان: ${v('nb_ped_odej')} — مديرية: ${v('nb_ped_djs')})</div></div>
+        <div class="fi"><div class="fl">الأسلاك المشتركة</div><div class="fv">${v('nb_comm_total')} (ديوان: ${v('nb_comm_odej')} — مديرية: ${v('nb_comm_djs')})</div></div>
+        <div class="fi"><div class="fl">موظفو البلدية</div><div class="fv">إجمالي: ${v('nb_mun')} — منشطون: ${v('nb_mun_anim')} — آخرون: ${v('nb_mun_autres')}</div></div>
+        <div class="fi"><div class="fl">المتعاقدون مع الجمعية</div><div class="fv">إجمالي: ${v('nb_conv_total')} — منشطون: ${v('nb_conv_anim')} — آخرون: ${v('nb_conv_autres')}</div></div>
+      </div>
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>جدول (أ) — الإطارات البيداغوجية</div>
+      ${tableToHTML('tbody-bida',['#','الاسم واللقب','الرتبة','الوظيفة','المستخدم','ميدان النشاط','النشاط'])}
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>جدول (ب) — التأطير الإداري ومستخدمو المصلحة</div>
+      ${tableToHTML('tbody-admin',['#','الاسم واللقب','الرتبة','الوظيفة','المستخدم','المهام'])}
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>جدول (ج) — التأطير عن طريق التعاقد والتطوع</div>
+      ${tableToHTML('tbody-benv',['#','الاسم واللقب','المؤهل','النوع','النشاط','المهام'])}
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>جدول (د) — التأطير عن طريق الجمعيات الشريكة</div>
+      ${tableToHTML('tbody-assoc',['#','الاسم واللقب','الجمعية','المؤهل','ميدان النشاط','الفئة العمرية'])}
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>تشكيلة اللجنة البيداغوجية</div>
+      ${tableToHTML('tbody-ljnbida',['#','الاسم واللقب','الصفة / العضوية','رقم وتاريخ مقرر التعيين'])}
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#185FA5"><span class="dot" style="background:#185FA5"></span>المحور الثالث — إمكانيات المؤسسة (البنية والتجهيزات)</div>
+      <div class="grid3">
+        <div class="fi"><div class="fl">المكاتب الإدارية</div><div class="fv">${v('etat_bureaux')}</div></div>
+        <div class="fi"><div class="fl">الترتيب والاستعمال</div><div class="fv">${v('etat_rangement')}</div></div>
+        <div class="fi"><div class="fl">الإنارة</div><div class="fv">${v('etat_eclairage')}</div></div>
+        <div class="fi"><div class="fl">الطلاء الداخلي</div><div class="fv">${v('etat_peinture_int')}</div></div>
+        <div class="fi"><div class="fl">الطلاء الخارجي</div><div class="fv">${v('etat_peinture_ext')}</div></div>
+        <div class="fi"><div class="fl">الأثاث</div><div class="fv">${v('etat_mobilier')}</div></div>
+        <div class="fi"><div class="fl">العتاد البيداغوجي</div><div class="fv">${v('etat_ped')}</div></div>
+        <div class="fi"><div class="fl">التدفئة المائية</div><div class="fv">${v('chauffage_eau')}</div></div>
+        <div class="fi"><div class="fl">التدفئة والمكيف</div><div class="fv">${v('chauffage_clim')}</div></div>
+        <div class="fi"><div class="fl">الغاز والكهرباء</div><div class="fv">${v('gaz_elec')}</div></div>
+        <div class="fi"><div class="fl">الماء</div><div class="fv">${v('eau')}</div></div>
+        <div class="fi"><div class="fl">التهوية</div><div class="fv">${v('ventilation')}</div></div>
+        <div class="fi"><div class="fl">النظافة (القاعات)</div><div class="fv">${v('proprete')}</div></div>
+        <div class="fi"><div class="fl">مرشاة المياه</div><div class="fv">${v('fontaine')}</div></div>
+        <div class="fi"><div class="fl">مصاعد آلية</div><div class="fv">${v('ascenseur')}</div></div>
+        <div class="fi"><div class="fl">تجهيزات علمية وتكنولوجية</div><div class="fv">${v('eq_sci')}</div></div>
+        <div class="fi"><div class="fl">تجهيزات فنية وثقافية</div><div class="fv">${v('eq_art')}</div></div>
+        <div class="fi"><div class="fl">تجهيزات رياضية وترفيهية</div><div class="fv">${v('eq_sport')}</div></div>
+        <div class="fi"><div class="fl">دعم نفسي ووقاية صحية</div><div class="fv">${v('eq_psy')}</div></div>
+        <div class="fi"><div class="fl">أنشطة جوارية وتطوع</div><div class="fv">${v('eq_vol')}</div></div>
+        <div class="fi"><div class="fl">تعزيز القدرات والتكوين</div><div class="fv">${v('eq_form')}</div></div>
+        <div class="fi"><div class="fl">تجهيزات مكتبية</div><div class="fv">${v('eq_bur')}</div></div>
+        <div class="fi"><div class="fl">إعلام رقمي وشاشات عرض</div><div class="fv">${v('eq_num')}</div></div>
+        <div class="fi"><div class="fl">استقبال وراحة</div><div class="fv">${v('eq_acc')}</div></div>
+        <div class="fi"><div class="fl">مخزن التنظيف</div><div class="fv">${v('eq_nettoyage')}</div></div>
+        <div class="fi"><div class="fl">مخزن الوسائل والعتاد</div><div class="fv">${v('eq_stock')}</div></div>
+        <div class="fi"><div class="fl">قاعات التسلية الداخلية</div><div class="fv">${v('eq_loisirs')}</div></div>
+      </div>
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>أ — الوسائل المادية المطلوبة</div>
+      ${tableToHTML('tbody-besoins-mat',['#','التجهيز المطلوب','الوصف','العدد','التخصيص','الغرض من الطلب'])}
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>ب — التجهيزات البيداغوجية المطلوبة</div>
+      ${tableToHTML('tbody-besoins-ped',['#','التجهيز المطلوب','الوصف','العدد','التخصيص','الغرض من الطلب'])}
+      <div class="stitle" style="color:#185FA5;margin-top:.75rem"><span class="dot" style="background:#185FA5"></span>ج — التجهيز والعتاد الغير مستغَل</div>
+      ${tableToHTML('tbody-inutilise',['#','العتاد الغير مستغَل','العدد','الحالة','العتاد المطلوب للتبديل','العدد','الغرض'])}
+    </div>
+  </div>
+</div>
+
+<div class="part">
+  <div class="ph" style="background:#FAEEDA"><h2 style="color:#633806">الجزء الثالث — مخطط العمل السنوي والأنشطة المبرمجة</h2><span class="badge" style="background:#BA7517;color:#fff">3</span></div>
+  <div class="pb">
+    <div class="sec">
+      <div class="stitle" style="color:#BA7517"><span class="dot" style="background:#BA7517"></span>حصيلة الموسم السابق — إجمالي المنخرطين: ${v('total_membres_prev')} (بتاريخ ${v('date_stat_prev')})</div>
+      <div class="stitle" style="color:#BA7517;margin-top:.5rem"><span class="dot" style="background:#BA7517"></span>أ — حصيلة الأنشطة الدائمة</div>
+      ${tableToHTML('tbody-bilan-perm',['#','النشاط','عدد النوادي','عدد المنخرطين','عدد المؤطرين','المجموع'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ب — حصيلة الأنشطة المؤقتة والترفيهية</div>
+      ${tableToHTML('tbody-bilan-temp',['#','النشاط','عدد النوادي','عدد المنخرطين','عدد المؤطرين','المجموع'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ج — المشاركة في الفعاليات والمسابقات</div>
+      ${tableToHTML('tbody-bilan-comp',['#','نوع التظاهرة','نوع النشاط','الجهة المنظمة','المستوى','النتائج المحققة'])}
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#BA7517"><span class="dot" style="background:#BA7517"></span>الأنشطة المفتوحة للموسم الجديد — المحور الأول: الأهداف</div>
+      <div class="stitle" style="color:#BA7517;margin-top:.5rem"><span class="dot" style="background:#BA7517"></span>أ — الأنشطة الدائمة (طبقاً للمدونة المعتمدة)</div>
+      ${tableToHTML('tbody-perm',['#','رقم الميدان','رقم النادي','اسم النادي','توقيت النشاط','شروط الانخراط','حقوق الانخراط (دج)'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ب — الأنشطة المؤقتة والحرة والترفيه والهواء الطلق</div>
+      ${tableToHTML('tbody-temp',['#','تسمية النشاط','الفترة الزمنية','التاريخ المتوقع','شروط الاستفادة','مبلغ المشاركة (دج)'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ج — رزنامة الإعلام والاتصال والاستقبال</div>
+      ${tableToHTML('tbody-info',['#','نوع العملية','الفترة الزمنية','التاريخ المتوقع','أهداف العملية','الفئة المستهدفة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>د — رزنامة خلية الإصغاء ووقاية صحة الشباب</div>
+      ${tableToHTML('tbody-ecoute',['#','نوع العملية','الفترة الزمنية','التاريخ المتوقع','أهداف العملية','الفئة المستهدفة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>هـ — رزنامة برنامج الرحلات والتبادلات</div>
+      ${tableToHTML('tbody-voyages',['#','نوع العملية','المكان','الفترة الزمنية','أهداف العملية','الفئة المستهدفة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>و — رزنامة النشاطات الرياضية والتسلية</div>
+      ${tableToHTML('tbody-sport',['#','نوع العملية','الفترة الزمنية','التاريخ المتوقع','أهداف العملية','الفئة المستهدفة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ي — الاستعدادات للمشاركة في الفعاليات والمسابقات الشبابية</div>
+      ${tableToHTML('tbody-compet',['#','الفعالية','الفترة الزمنية','التاريخ المتوقع','أهداف العملية','الفئة المستهدفة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ك — برنامج الاحتفال بالأعياد الوطنية والدينية والعالمية</div>
+      ${tableToHTML('tbody-fetes',['#','المناسبة','التاريخ','العمليات المقترحة','أهداف العملية','الفئة المستهدفة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>م — الأنشطة المؤطَّرة من طرف الحركة الجمعوية (تعاقد)</div>
+      ${tableToHTML('tbody-conv',['#','نوع النشاط','الجمعية المؤطِّرة','طابع الجمعية','المؤهلات المطلوبة','أسباب الشراكة'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>ن — الخدمات المقدمة خارج الميزانية (OHB) — القرار المؤرخ في 29 مارس 2022</div>
+      ${tableToHTML('tbody-ohb',['#','نوع الخدمة','شروط الاستفادة','الفضاءات المخصصة','السعر (دج)','ملاحظات'])}
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#BA7517"><span class="dot" style="background:#BA7517"></span>المحور الثالث — التنظيم البيداغوجي</div>
+      <div class="grid2">
+        <div class="fi"><div class="fl">المشاريع البيداغوجية للمنشطين</div><div class="fv">${v('nb_proj_ped')} — ${v('etat_proj_ped')}</div></div>
+        <div class="fi"><div class="fl">اللجنة البيداغوجية</div><div class="fv">${v('ljn_exist')} — ${v('ljn_active')} — تنصيب: ${v('ljn_date')} — مقرر: ${v('ljn_ref')}</div></div>
+        <div class="fi"><div class="fl">نقطة إعلام الشباب PIJ</div><div class="fv">${v('pij_exist')} | تنظيم التظاهرات: ${v('pij_act1')} | تحيين المعطيات: ${v('pij_act2')} | الترويج: ${v('pij_act3')} | الدعائم: ${v('pij_act4')}</div></div>
+        <div class="fi"><div class="fl">خلية الإصغاء والوقاية الصحية</div><div class="fv">${v('cel_exist')} | الأيام التحسيسية: ${v('cel_act')} (${v('cel_nb')}) | الدعائم الإعلامية: ${v('cel_dex')} (${v('cel_dex_nb')}) | تشخيص الحالات: ${v('cel_diag')} (${v('cel_diag_nb')})</div></div>
+        <div class="fi"><div class="fl">نوادي الشباب</div><div class="fv">${v('clubs_exist')} — العدد: ${v('clubs_nb')} — إجمالي المنخرطين: ${clubsTotal} (ذ: ${v('clubs_m')} / إ: ${v('clubs_f')})</div></div>
+        <div class="fi"><div class="fl">أوقات العمل / جلسات الحوار</div><div class="fv">${v('horaires')} | جلسات الحوار: ${v('dialogue_exist')} — العدد: ${v('dialogue_nb')}</div></div>
+        <div class="fi"><div class="fl">الاتفاقيات مع الجمعيات</div><div class="fv">${v('clubs_conv')} — العدد: ${v('clubs_conv_nb')}</div></div>
+      </div>
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>الجمعيات المتعاقدة مع الديوان</div>
+      ${tableToHTML('tbody-assoc-conv',['#','تسمية الجمعية','الرئيس','الطابع','نوع النشاط','الاعتماد','الهيئة المانحة','الاتفاقية','النشاطات','المنخرطون','المؤهلات'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>الجمعيات الناشطة غير المتعاقدة</div>
+      ${tableToHTML('tbody-assoc-libre',['#','اسم الجمعية','رقم/تاريخ الاعتماد','الطابع','الرئيس','نوع النشاط المؤطَّر'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>الفضاءات والعتاد المستغَل من طرف الجمعيات</div>
+      ${tableToHTML('tbody-assoc-espace',['#','اسم الجمعية','تعيين الفضاءات','تاريخ البداية','تعيين العتاد','رقم الجرد'])}
+      <div class="stitle" style="color:#BA7517;margin-top:.75rem"><span class="dot" style="background:#BA7517"></span>وضعية الفضاءات الرياضية</div>
+      ${tableToHTML('tbody-assoc-sport',['#','اسم الجمعية','النشاط الرياضي','تعيين الفضاءات','اسم المؤطِّر','الحصص/الأسبوع'])}
+    </div>
+  </div>
+</div>
+
+<div class="part">
+  <div class="ph" style="background:#FAECE7"><h2 style="color:#712B13">الجزء الرابع — الميزانية التقديرية للأنشطة</h2><span class="badge" style="background:#D85A30;color:#fff">4</span></div>
+  <div class="pb">
+    <div class="sec">
+      <div class="stitle" style="color:#D85A30"><span class="dot" style="background:#D85A30"></span>جدول تقديري للمصاريف المطلوبة لتغطية الأنشطة</div>
+      ${tableToHTML('tbody-depenses',['#','البند الرئيسي للنفقات','البند الفرعي للنفقات','وصف مختصر','المبلغ التقديري (دج)'])}
+      <div style="text-align:left;margin-top:10px;padding:10px;background:#FAECE7;border-radius:8px;font-size:15px;font-weight:800;color:#D85A30">
+        الإجمالي العام للميزانية التقديرية (النفقات): ${depTotal} دج
+      </div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#D85A30"><span class="dot" style="background:#D85A30"></span>جدول يبيّن الإيرادات والمداخيل من الأنشطة والخدمات</div>
+      ${tableToHTML('tbody-recettes',['#','البند الرئيسي','نوع النشاط أو الخدمة','وصف موجز','عدد المستفيدين','المبلغ المحصَّل (دج)'])}
+      <div style="text-align:left;margin-top:10px;padding:10px;background:#E1F5EE;border-radius:8px;font-size:15px;font-weight:800;color:#1D9E75">
+        المجموع العام للإيرادات: ${recTotal} دج
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="part">
+  <div class="ph" style="background:#EEEDFE"><h2 style="color:#3C3489">الجزء الخامس — التقييم ومؤشراته والملاحظات العامة</h2><span class="badge" style="background:#534AB7;color:#fff">5</span></div>
+  <div class="pb">
+    <div class="sec">
+      <div class="stitle" style="color:#534AB7"><span class="dot" style="background:#534AB7"></span>المحور الأول — أنواع التقييم وآلياته</div>
+      <div class="ff"><div class="fl">التقييم القبلي (التمهيدي) — قبل الانطلاق</div><div class="fv">${v('eval_pre')}</div></div>
+      <div class="ff"><div class="fl">التقييم المرحلي (التكويني) — أثناء التنفيذ</div><div class="fv">${v('eval_form')}</div></div>
+      <div class="ff"><div class="fl">التقييم النهائي (البعدي) — في الختام</div><div class="fv">${v('eval_post')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#534AB7"><span class="dot" style="background:#534AB7"></span>المحور الثاني — المؤشرات الكمية</div>
+      <div class="grid3">
+        <div class="fi"><div class="fl">عدد المشاركين المتوقع</div><div class="fv">${v('ind_participants')}</div></div>
+        <div class="fi"><div class="fl">الأنشطة الدائمة المبرمجة</div><div class="fv">${v('ind_activites_perm')}</div></div>
+        <div class="fi"><div class="fl">الأنشطة المؤقتة المبرمجة</div><div class="fv">${v('ind_activites_temp')}</div></div>
+        <div class="fi"><div class="fl">الشراكات الجمعوية</div><div class="fv">${v('ind_partenariats')}</div></div>
+        <div class="fi"><div class="fl">التظاهرات والمسابقات</div><div class="fv">${v('ind_evenements')}</div></div>
+        <div class="fi"><div class="fl">برامج التوعية</div><div class="fv">${v('ind_sensibilisation')}</div></div>
+        <div class="fi"><div class="fl">المشاريع الشبابية المدعومة</div><div class="fv">${v('ind_projets')}</div></div>
+        <div class="fi"><div class="fl">زوار الفعاليات المفتوحة</div><div class="fv">${v('ind_visiteurs')}</div></div>
+        <div class="fi"><div class="fl">نسبة الحضور المتوقعة</div><div class="fv">${v('ind_presence')}</div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#534AB7"><span class="dot" style="background:#534AB7"></span>المحور الثاني — المؤشرات النوعية</div>
+      <div class="ff"><div class="fl">قياس رضا الشباب عن الأنشطة</div><div class="fv">${v('qual_satisfaction')}</div></div>
+      <div class="ff"><div class="fl">قياس تغيّر السلوكيات نحو الإيجابية</div><div class="fv">${v('qual_comportement')}</div></div>
+      <div class="ff"><div class="fl">تقييم اكتساب المهارات الجديدة</div><div class="fv">${v('qual_competences')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#534AB7"><span class="dot" style="background:#534AB7"></span>ملاحظات عامة حول البرنامج التربوي</div>
+      <div class="ff"><div class="fl">الصعوبات والعراقيل</div><div class="fv">${v('difficultes')}</div></div>
+      <div class="ff"><div class="fl">التقدير العام لظروف تسيير المؤسسة</div><div class="fv">${v('appreciation')}</div></div>
+      <div class="ff"><div class="fl">الاقتراحات والتوصيات لترقية النشاطات</div><div class="fv">${v('recommandations')}</div></div>
+    </div>
+    <div class="sec">
+      <div class="stitle" style="color:#534AB7"><span class="dot" style="background:#534AB7"></span>التوقيعات والمصادقة</div>
+      <div style="margin-bottom:.75rem;font-size:13px;color:#666">حُرِّر في: <strong>${v('lieu_sign')}</strong> — بتاريخ: <strong>${v('date_sign')}</strong></div>
+      <div class="sign-row">
+        <div class="sign-box">
+          <div class="sign-label">توقيع مدير المؤسسة</div>
+          <div class="sign-name">${v('dir_nom')}</div>
+          <div class="sign-line">التوقيع والختم</div>
+        </div>
+        <div class="sign-box">
+          <div class="sign-label">مصادقة مدير ديوان مؤسسات الشباب</div>
+          <div class="sign-name">${v('dir_odej')}</div>
+          <div class="sign-line">التوقيع والختم</div>
+        </div>
+        <div class="sign-box">
+          <div class="sign-label">توقيع المفتش المنسق</div>
+          <div class="sign-name">${v('inspecteur')}</div>
+          <div class="sign-line">التوقيع</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'البرنامج_التربوي_' + (document.getElementById('nom_inst').value || 'مؤسسة') + '_' + (document.getElementById('saison').value || '2025') + '.html';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ تم توليد الوثيقة الرسمية وتنزيلها!');
+}
+
+window.onload = () => { loadLocal(); calcTotal(); };
+</script>
+</body>
+</html>
