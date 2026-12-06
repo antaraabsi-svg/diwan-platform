@@ -1,0 +1,101 @@
+{
+ "name": "منصة الديوان للشباب",
+ "short_name": "الديوان",
+ "description": "صمّم بطاقاتك وشهاداتك وصورك بهوية الديوان، وتعمل دون اتصال",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "id": "./",
+ "orientation": "portrait",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "categories": [
+  "education",
+  "social",
+  "photo"
+ ],
+ "dir": "rtl",
+ "background_color": "#fff7ef",
+ "theme_color": "#0f3d6e",
+ "lang": "ar",
+ "screenshots": [
+  {
+   "src": "assets/shots/shot-wide.png",
+   "sizes": "1280x720",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "المنصة على الحاسوب"
+  },
+  {
+   "src": "assets/shots/shot-narrow.png",
+   "sizes": "540x960",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "المنصة على الهاتف"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "المصمّم الحر",
+   "url": "./#design",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "بطاقة جديدة",
+   "url": "./#cards",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "شهادة",
+   "url": "./#certs",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "إطار صورة",
+   "url": "./#frame",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
