@@ -2226,6 +2226,8 @@ HB.mods=HB.mods||{};
 
 /* ====== صفحة المنشور + الروابط ====== */
 HB.startHash=location.hash||"";
+HB.shorten=async function(url){const jp=host=>new Promise((res,rej)=>{const cb="_sh"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sc=document.createElement("script");let done=false;const cl=()=>{done=true;clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()},t=setTimeout(()=>{if(!done){cl();rej(new Error("timeout"))}},9000);window[cb]=d=>{cl();d&&d.shorturl?res(d.shorturl):rej(new Error(d&&d.errormessage||"fail"))};sc.onerror=()=>{if(!done){cl();rej(new Error("net"))}};sc.src="https://"+host+"/create.php?format=json&callback="+cb+"&url="+encodeURIComponent(url);document.head.appendChild(sc)});
+ let err;for(const h of["is.gd","v.gd"]){try{return{url:await jp(h),host:h}}catch(e){err=e}}throw err};
 (function(){
 const PAL=HB.PAL,isAr=t=>/[\u0600-\u06FF]/.test(t||"");
 HB.pageHTML=function(m,imgs,o){o=o||{};const esc=HB.esc,P=PAL[m.c]||PAL.green,rtl=true,logo=(HB.prof&&HB.prof.logo)||(typeof LOGO_DATA!=="undefined"?LOGO_DATA:"");
@@ -2245,7 +2247,7 @@ const T3=HB.T,PAL=HB.PAL,$=id=>document.getElementById(id);
 const SZ={port:[1080,1350,"Instagram 4:5"],sq:[1080,1080,"مربع 1:1"],story:[1080,1920,"قصة 9:16"],wide:[1600,900,"أفقي 16:9"],a4:[1080,1527,"A4 عمودي"],a4l:[1527,1080,"A4 أفقي"]};
 const PDFD=()=>S.size==="a4"?[595.28,841.89]:S.size==="a4l"?[841.89,595.28]:[SZ[S.size][0]*.5,SZ[S.size][1]*.5];
 const expSc=()=>+S.res||1;
-const S={res:1,slug:"",wm:"none",enh:false,pd:"",ps:"draft",cvs:"full",pm:"grid",num:true,font:"Cairo",quote:"",evd:"",evt:"",evp:"",xtags:"",title:"",body:"",pal:"green",size:"port",order:"text",cover:true,closing:true,author:"",cap:"",capEdited:false,tags:true,photos:[]};
+const S={ash:true,res:1,slug:"",wm:"none",enh:false,pd:"",ps:"draft",cvs:"full",pm:"grid",num:true,font:"Cairo",quote:"",evd:"",evt:"",evp:"",xtags:"",title:"",body:"",pal:"green",size:"port",order:"text",cover:true,closing:true,author:"",cap:"",capEdited:false,tags:true,photos:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem("hb_pub")||"{}"),{photos:[]})}catch(e){}
 HB.fill(S,{author:"house"});
 const save=()=>{try{const o=Object.assign({},S);delete o.photos;localStorage.setItem("hb_pub",JSON.stringify(o))}catch(e){}};
@@ -2269,7 +2271,7 @@ ${HB.sect(T3("مسوداتي","Mes brouillons","My drafts"),`<div class="hp-two"
 </div><div class="hp-pre"><div class="pb-info" id="pbInfo"></div><div class="pb-grid" id="pbGrid"></div>
 <div class="hp-acts">${HB.act("pbShare","share",T3("مشاركة الشرائح","Partager","Share slides"),"pri")}${HB.act("pbZip","dl","ZIP")}${HB.act("pbPdf","pdf","PDF")}${HB.act("pbHtml","copy",T3("صفحة ويب HTML","Page web HTML","Web page HTML"),"gold")}</div>
 <div class="pb-soc"><b>${T3("انشر مباشرة:","Publier :","Post to:")}</b><button data-s="wa">WhatsApp</button><button data-s="fb">Facebook</button><button data-s="tg">Telegram</button><button data-s="x">X</button><button data-s="mail">E-mail</button><button data-s="cp">${T3("نسخ النص","Copier","Copy text")}</button></div>
-<div class="pb-lk"><b>🔗 رابط مباشر للمنشور</b><div class="hp-acts"><button type="button" class="hp-btn sm pri" id="pbLk1">رابط فوري (النص فقط)</button><button type="button" class="hp-btn sm gold" id="pbLk2">رابط صفحة كاملة بالصور</button></div>${HB.fld("رابط موقعك (مثال: https://اسمك.github.io/المستودع/)",HB.inp("pbBase","https://",(HB.prof||{}).url||""))}<div id="pbLkBox" class="hidden"><input readonly id="pbLkIn" dir="ltr"><div class="pb-soc" id="pbLkSoc"><button data-s="wa">WhatsApp</button><button data-s="fb">Facebook</button><button data-s="tg">Telegram</button><button data-s="x">X</button><button data-s="mail">البريد</button><button data-s="cp">نسخ الرابط</button><button data-s="nat">مشاركة…</button></div><small id="pbLkNote"></small></div></div></div></div>`;
+<div class="pb-lk"><b>🔗 رابط مباشر للمنشور</b><div class="hp-acts"><button type="button" class="hp-btn sm pri" id="pbLk1">رابط فوري (النص فقط)</button><button type="button" class="hp-btn sm gold" id="pbLk2">رابط صفحة كاملة بالصور</button></div>${HB.fld("رابط موقعك (مثال: https://اسمك.github.io/المستودع/)",HB.inp("pbBase","https://",(HB.prof||{}).url||""))}<div id="pbLkBox" class="hidden"><input readonly id="pbLkIn" dir="ltr"><div class="hp-acts"><button type="button" class="hp-btn sm ghost" id="pbLkSh">✂ اختصار الرابط</button><label class="dz-tg"><input type="checkbox" id="pbAsh" ${S.ash?"checked":""}> اختصار تلقائي</label></div><div class="pb-soc" id="pbLkSoc"><button data-s="wa">WhatsApp</button><button data-s="fb">Facebook</button><button data-s="tg">Telegram</button><button data-s="x">X</button><button data-s="mail">البريد</button><button data-s="cp">نسخ الرابط</button><button data-s="nat">مشاركة…</button></div><small id="pbLkNote"></small></div></div></div></div>`;
 /* ---------- الصور ---------- */
 function thumbs(){const b=$("pbTh");b.innerHTML=S.photos.map((p,i)=>`<div class="pb-t" data-i="${i}" style="background-image:url(${p.th})"><span>${i+1}</span><div><button data-a="l">◀</button><button data-a="x">✕</button><button data-a="r">▶</button></div></div>`).join("")}
 $("pbAdd").onclick=()=>$("pbF").click();
@@ -2370,7 +2372,13 @@ $("pbHtml").onclick=async()=>{const m=model(),imgs=[];for(const p of S.photos){c
  HB.saveBlob(new Blob([HB.pageHTML(m,imgs,{})],{type:"text/html"}),base()+".html");HB.toast("تم تنزيل صفحة الويب ✓")};
 /* ---- روابط مباشرة ---- */
 let curLink="";
-function showLink(u,note){curLink=u;$("pbLkBox").classList.remove("hidden");$("pbLkIn").value=u;$("pbLkNote").textContent=note||""}
+let longLink="",baseNote="";
+function showLink(u,note){longLink=curLink=u;baseNote=note||"";$("pbLkBox").classList.remove("hidden");$("pbLkIn").value=u;$("pbLkNote").textContent=baseNote;if(S.ash)shortenCur(true)}
+async function shortenCur(auto){const u=longLink;if(!u)return;if(/^https?:\/\/(localhost|127\.)/.test(u)){if(!auto)HB.toast("الاختصار لا يعمل على عنوان محلي");return}$("pbLkSh").disabled=true;$("pbLkSh").textContent="… جارٍ الاختصار";
+ try{const r=await HB.shorten(u);if(longLink!==u)return;curLink=r.url;$("pbLkIn").value=r.url;$("pbLkNote").textContent=baseNote+" ✂ اختُصر الرابط عبر "+r.host+"."+(u.includes("#p=")?" تنبيه: الخدمة الخارجية تستلم نص المنشور لأنه جزء من الرابط الفوري.":"")}
+ catch(e){curLink=u;$("pbLkIn").value=u;$("pbLkNote").textContent=baseNote+" — تعذّر الاختصار الآن (تأكد من الاتصال)، والرابط الأصلي جاهز للاستخدام."}
+ $("pbLkSh").disabled=false;$("pbLkSh").textContent="✂ اختصار الرابط"}
+$("pbLkSh").onclick=()=>shortenCur(false);$("pbAsh").onchange=e=>{S.ash=e.target.checked;save();if(S.ash&&longLink)shortenCur(true)};
 $("pbBase").addEventListener("input",()=>{HB.prof.url=$("pbBase").value.trim();HB.profSave()});
 $("pbLk1").onclick=async()=>{if(!S.title.trim()&&!S.body.trim()){HB.toast("اكتب العنوان والنص أولًا");return}const k=await HB.packPost(model());let u=location.href.split("#")[0]+"#p="+k;if(location.protocol==="file:")HB.toast("⚠ افتح المنصة من موقعك المنشور (وليس من ملف) ليعمل الرابط عند غيرك");showLink(u,u.length>6000?"⚠ الرابط طويل جدًا لبعض التطبيقات، اختصر النص أو استخدم رابط الصفحة الكاملة.":"رابط يفتح المنشور (نصًا وبيانات الحدث) مباشرة بدون أي رفع. الصور لا تُضمَّن فيه.")};
 $("pbLk2").onclick=async()=>{if(!S.title.trim()&&!S.body.trim()){HB.toast("اكتب العنوان والنص أولًا");return}const base=siteBase();if(!base){HB.toast("أدخل رابط موقعك أولًا");$("pbBase").focus();return}
